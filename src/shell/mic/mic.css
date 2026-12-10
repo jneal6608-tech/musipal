@@ -1,0 +1,29 @@
+.meter-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.meter {
+  flex: 1;
+  max-width: 420px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--good), #9ee87a);
+  transition: width 40ms linear;
+}
+
+.meter-fill.hot {
+  background: linear-gradient(90deg, var(--good), var(--warn));
+}
+
+.meter-fill.clip {
+  background: var(--bad);
+}

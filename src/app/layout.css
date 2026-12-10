@@ -1,0 +1,100 @@
+.app {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 100vh;
+}
+
+.side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 1rem 0.75rem;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+
+.side a {
+  color: var(--text);
+  text-decoration: none;
+  padding: 0.45rem 0.7rem;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+
+.side a:hover {
+  background: var(--panel-2);
+}
+
+.side a.active {
+  background: #2f2656;
+  color: #fff;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.side .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 800;
+  font-size: 1.2rem;
+  margin-bottom: 0.6rem;
+  box-shadow: none !important;
+  background: none !important;
+}
+
+.nav-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  padding: 0.9rem 0.7rem 0.2rem;
+}
+
+.side .install {
+  margin-top: auto;
+}
+
+.main {
+  padding: 1.75rem 2rem 4rem;
+  max-width: 1050px;
+  width: 100%;
+}
+
+/* Narrow windows (snapped to half the screen, or small): nav becomes a top strip. */
+@media (max-width: 760px) {
+  .app {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    position: sticky;
+    height: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 0.5rem;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    z-index: 10;
+  }
+
+  .nav-label {
+    display: none;
+  }
+
+  .side .brand {
+    margin: 0 0.4rem 0 0;
+  }
+
+  .side .install {
+    margin: 0 0 0 0.5rem;
+    white-space: nowrap;
+  }
+
+  .main {
+    padding: 1.25rem 1rem 3rem;
+  }
+}

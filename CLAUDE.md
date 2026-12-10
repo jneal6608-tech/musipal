@@ -1,4 +1,4 @@
-# CLAUDE.md — Practice App (working name)
+# CLAUDE.md — MusicPal
 
 ## Rule #1 — the most important rule in this project
 **The user is the only creative voice in anything he makes.** This app teaches, explains and measures. It never creates.
@@ -31,12 +31,12 @@ Analysis lenses default to OFF unless a spec says otherwise. The user turns on w
 - User records with wired headphones; latency calibration is required before any timing measurement.
 - The user makes beats in BandLab; the app does not replace BandLab.
 
-## Suggested stack (confirm in plan before building)
+## Stack (confirmed in M0)
 - Vite + React + TypeScript.
 - Web Audio API for playback, metronome, recording, analysis (AudioWorklet where real-time).
 - Pitch detection: YIN or McLeod (e.g. the `pitchy` library) in an AudioWorklet.
-- Storage: IndexedDB (via `idb` or Dexie) for takes, drafts, progress. No account system for v1.
-- Hosting: free static host (GitHub Pages / Vercel / Netlify).
+- Storage: IndexedDB via Dexie for takes, drafts, progress. No account system for v1.
+- Hosting: GitHub Pages, deployed automatically on push to `main`. Installable + offline (PWA).
 - AI Coach: starts in **copy-prompt mode** (app builds a prompt the user pastes into Claude — no API cost). Later: a small serverless function holding the Anthropic API key. Never put the API key in client code.
 
 ## How to work in this repo
@@ -45,3 +45,6 @@ Analysis lenses default to OFF unless a spec says otherwise. The user turns on w
 - Build one milestone at a time. Keep each change small and working. Commit after each working step.
 - Explain what you built in plain language — the user is learning to build too.
 - Update the checkbox in `docs/ROADMAP.md` when a milestone item is done.
+- Pushing straight to `main` is approved for planned milestone work (it deploys the live site). **Major creative/design changes must be proposed first and go through a pull request.**
+- The user tests each milestone (module) as a whole, not every small step.
+- All timing measurements must apply the latency offset via `correctTime()` (`src/shell/latency/analysis.ts`).

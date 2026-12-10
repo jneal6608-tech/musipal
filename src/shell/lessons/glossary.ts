@@ -1,0 +1,174 @@
+/**
+ * Plain-English glossary. Every example is on an unrelated, everyday
+ * subject (CLAUDE.md Rule 3) so it teaches the idea without planting
+ * lyrics or song ideas.
+ */
+export interface GlossaryEntry {
+  id: string
+  term: string
+  plain: string
+  example: string
+}
+
+export const GLOSSARY: GlossaryEntry[] = [
+  {
+    id: 'latency',
+    term: 'Latency',
+    plain:
+      'A small delay between something happening and you (or the computer) noticing it. In MusicPal it is the time between the app playing a click and the mic recording that sound back.',
+    example:
+      'A live TV interview over a satellite link: the reporter hears the question a moment late, so there is an awkward pause before they answer.',
+  },
+  {
+    id: 'calibration',
+    term: 'Calibration',
+    plain:
+      'Measuring a built-in error once so it can be corrected every time after. MusicPal measures your latency, then subtracts it from every timing measurement.',
+    example: 'A kitchen scale that reads 20 g with nothing on it. You note the 20 g and take it off every weigh-in.',
+  },
+  {
+    id: 'ms',
+    term: 'Millisecond (ms)',
+    plain: 'One thousandth of a second. Timing in music is measured in milliseconds because the differences are tiny but you can still feel them.',
+    example: 'A blink takes about 100–150 ms. A sprinter reacting to the starting gun takes about 150 ms.',
+  },
+  {
+    id: 'loopback',
+    term: 'Loopback',
+    plain:
+      'Letting the app hear its own sound: you hold an earbud against the mic, so the click goes out and straight back in. It is the most exact way to measure latency because no human timing is involved.',
+    example: 'Shouting into a canyon and timing the echo to work out how far away the wall is.',
+  },
+  {
+    id: 'bpm',
+    term: 'BPM (beats per minute)',
+    plain: 'How fast the beat is. 90 BPM means 90 beats every minute. Higher number = faster.',
+    example: 'A resting heart beats about 60–80 times a minute — that is 60–80 BPM.',
+  },
+  {
+    id: 'beat',
+    term: 'Beat',
+    plain: 'The steady pulse you would tap your foot or nod your head to.',
+    example: 'The tick of a wall clock: tick, tick, tick, evenly spaced.',
+  },
+  {
+    id: 'bar',
+    term: 'Bar',
+    plain:
+      'A group of beats — almost always 4 in hip-hop and pop. Count "1, 2, 3, 4", and that is one bar. Verses are measured in bars (a 16-bar verse is 16 groups of 4 beats).',
+    example: 'Like a week grouping days: the days keep coming, but you count them in sets of seven.',
+  },
+  {
+    id: 'sixteenth',
+    term: '16th note / 16 slots',
+    plain:
+      'Each beat split into 4 tiny steps, so a bar of 4 beats has 16 slots. A syllable can land on any slot. MusicPal draws flows on this 16-slot grid.',
+    example: 'A clock face split into minutes instead of just hours — the same time, but you can see much finer detail.',
+  },
+  {
+    id: 'metronome',
+    term: 'Metronome',
+    plain: 'A steady click at a set BPM that helps you keep time.',
+    example: 'The "left, right, left" call that keeps a marching band stepping together.',
+  },
+  {
+    id: 'take',
+    term: 'Take',
+    plain: 'One recording of you doing something. Record it again and that is a second take.',
+    example: 'Filming a skateboard trick: every attempt you film is a take, and you keep the ones you like.',
+  },
+  {
+    id: 'pocket',
+    term: 'Pocket',
+    plain:
+      'How your syllables sit against the beat: a little ahead (rushing), right on it, or a little behind (laid-back). MusicPal shows this in milliseconds as information, not as a grade — laid-back can be a choice.',
+    example: 'Walking next to a friend: you can match their steps exactly, stay half a step behind, or keep edging ahead.',
+  },
+  {
+    id: 'flow',
+    term: 'Flow',
+    plain: 'The rhythm your words make: where syllables land, how many there are, where you pause.',
+    example: 'Two people reading the same train timetable aloud — same words, totally different rhythm.',
+  },
+  {
+    id: 'onset',
+    term: 'Onset',
+    plain: 'The exact moment a sound starts. The app finds the onset of each syllable or clap to measure timing.',
+    example: 'The instant a basketball first touches the floor on a bounce.',
+  },
+  {
+    id: 'pitch',
+    term: 'Pitch',
+    plain: 'How high or low a sound is. Singing "in tune" means hitting the pitch you were aiming for.',
+    example: 'A small dog’s yap has a high pitch; a big truck’s horn has a low pitch.',
+  },
+  {
+    id: 'cents',
+    term: 'Cents',
+    plain:
+      'A tiny unit for measuring how far off a note is. 100 cents = one piano key. Being within about 10–20 cents usually sounds in tune.',
+    example: 'Like measuring a shelf in millimetres instead of inches — it lets you see small misses.',
+  },
+  {
+    id: 'decibel',
+    term: 'Loudness level (dB)',
+    plain:
+      'How loud a sound is. The mic meter shows the level of your voice. If it hits the very top (red), the sound "clips" — it gets cut off and distorted.',
+    example: 'Like filling a glass: fine until it reaches the brim, then it spills and you lose some.',
+  },
+  {
+    id: 'lens',
+    term: 'Lens',
+    plain:
+      'An optional view that highlights one thing in your take or draft (for example timing, or breath gaps). Lenses are off until you turn them on in Settings.',
+    example: 'Sunglasses with a tint that makes one colour stand out — the scene is the same, you are just looking at one part of it.',
+  },
+  {
+    id: 'rhyme-scheme',
+    term: 'Rhyme scheme',
+    plain: 'The pattern of which words rhyme with which, often shown with colours or letters.',
+    example: 'A row of coloured socks in a drawer: you can see which ones are pairs at a glance.',
+  },
+  {
+    id: 'crutch-word',
+    term: 'Crutch word',
+    plain: 'A word or image you lean on a lot without noticing. The tracker just shows the counts — what to do with that is up to you.',
+    example: 'Someone who starts every sentence with "so" without realising it.',
+  },
+  {
+    id: 'ear-training',
+    term: 'Ear training',
+    plain: 'Practice that teaches you to recognise sounds by listening alone, like which note is higher or whether a chord is major or minor.',
+    example: 'Learning to tell which bird is singing just from its call.',
+  },
+  {
+    id: 'keeper-vault',
+    term: 'Keeper vault',
+    plain:
+      'Your private shelf for lines, melodies, flows and loops you make while practising. They are 100% yours — MusicPal only stores them and never changes them.',
+    example: 'A shoebox where you keep ticket stubs and notes you want to hold on to.',
+  },
+  {
+    id: 'skill-tree',
+    term: 'Skill tree',
+    plain:
+      'A map of the skills you are building. Branches fill in from practice and objective drill results only (timing, pitch, correct answers) — never from anyone judging your style.',
+    example: 'The belt colours in martial arts: you move up by showing specific, testable moves.',
+  },
+  {
+    id: 'objective',
+    term: 'Objective measurement',
+    plain:
+      'Something a computer can measure the same way every time: milliseconds early or late, cents off, notes matched. MusicPal only ever scores these — never taste, style or how "good" something is.',
+    example: 'A stopwatch time is objective. Whether the runner looked graceful is not.',
+  },
+  {
+    id: 'offline',
+    term: 'Works offline',
+    plain:
+      'Once MusicPal has loaded once, it keeps a copy of itself on your Chromebook, so it opens and works with no internet.',
+    example: 'Downloading a playlist before a flight so it plays in airplane mode.',
+  },
+]
+
+export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(GLOSSARY.map((g) => [g.id, g]))

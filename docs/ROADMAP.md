@@ -3,18 +3,19 @@
 Build in order. Each milestone should leave the app usable. Check items off as they're done.
 
 ## M0 — Setup
-- [ ] Vite + React + TypeScript project, runs locally and in Chrome on the Chromebook
-- [ ] Deployed to a free static host with a working URL
-- [ ] Basic layout + navigation for five rooms (empty placeholders)
+- [x] Vite + React + TypeScript project, runs locally and in Chrome on the Chromebook
+- [x] Deployed to a free static host with a working URL
+- [x] Basic layout + navigation for five rooms (empty placeholders)
+- [x] Works offline + installable as an app (added by user request)
 
 ## M1 — The shell (see docs/rooms/shell.md)
-- [ ] Mic permission flow with a plain-English explanation
-- [ ] Latency calibration (headphones) — stored and applied to all timing
-- [ ] Recorder + take archive (IndexedDB), dated, tagged by room/drill, playback
-- [ ] Lesson component + tappable Glossary component
-- [ ] Settings with lens toggles
-- [ ] Keeper vault (save lines, melodies, flows, loops)
-- [ ] Progress store + basic skill tree view (branches fill in as rooms ship)
+- [x] Mic permission flow with a plain-English explanation
+- [x] Latency calibration (headphones) — stored and applied to all timing
+- [x] Recorder + take archive (IndexedDB), dated, tagged by room/drill, playback
+- [x] Lesson component + tappable Glossary component
+- [x] Settings with lens toggles
+- [x] Keeper vault (save lines, melodies, flows, loops)
+- [x] Progress store + basic skill tree view (branches fill in as rooms ship)
 
 ## M2 — Voice room (see docs/rooms/voice.md)
 - [ ] Real-time pitch detection

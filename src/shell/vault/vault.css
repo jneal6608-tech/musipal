@@ -1,0 +1,94 @@
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.flow-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.flow-bar-num {
+  width: 3.2rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.flow-slots {
+  display: flex;
+  gap: 9px;
+}
+
+.flow-beat {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(14px, 28px));
+  gap: 3px;
+}
+
+.slot {
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.slot.beat {
+  border-color: #5a4d85;
+}
+
+.slot.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.slot.now {
+  outline: 2px solid var(--accent-2);
+}
+
+.slot:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.kind-tabs {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+
+.kind-tabs button.on {
+  border-color: var(--accent);
+  background: #2b2350;
+}
+
+.vault-item header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.vault-text {
+  white-space: pre-wrap;
+  background: var(--bg);
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  margin-bottom: 0.6rem;
+}
+
+.tag-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.tag-input input {
+  min-width: 10rem;
+}

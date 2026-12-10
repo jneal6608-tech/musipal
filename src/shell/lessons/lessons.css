@@ -1,0 +1,75 @@
+.term {
+  display: inline;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  border-bottom: 2px dotted var(--accent);
+  cursor: help;
+}
+
+.term:hover {
+  color: var(--accent);
+}
+
+.term-dialog {
+  max-width: 440px;
+  width: calc(100% - 2rem);
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.term-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.lesson {
+  background: linear-gradient(135deg, #261e43, #1f1a2e);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.lesson h4 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.lesson-body {
+  margin-bottom: 0.75rem;
+  max-width: 65ch;
+}
+
+.lesson-closed {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+.lesson-dots {
+  display: flex;
+  gap: 6px;
+  margin: 0.6rem 0;
+}
+
+.lesson-dots span {
+  height: 5px;
+  flex: 1;
+  max-width: 50px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.lesson-dots span.on {
+  background: var(--accent);
+}
