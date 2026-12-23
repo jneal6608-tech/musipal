@@ -36,11 +36,6 @@ export function SettingsPage() {
                 <span>
                   <strong>{l.termId ? <Term id={l.termId}>{l.name}</Term> : l.name}</strong>
                   <span className="muted small-text"> — {l.description}</span>
-                  {l.room !== 'booth' && (
-                    <span className="pill small-text" style={{ marginLeft: '0.5rem' }}>
-                      arrives in {l.milestone}
-                    </span>
-                  )}
                 </span>
               </label>
             ))}

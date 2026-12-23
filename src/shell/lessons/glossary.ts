@@ -361,6 +361,18 @@ export const GLOSSARY: GlossaryEntry[] = [
     plain: 'Saying a line to someone once, without explaining, and asking what they heard.',
     example: 'Asking someone to follow your recipe while you stay quiet.',
   },
+  {
+    id: 'abstract',
+    term: 'Abstract word',
+    plain: 'A word for an idea you cannot see, hear or touch, such as freedom or time.',
+    example: 'You can photograph a clock, but you cannot photograph "time".',
+  },
+  {
+    id: 'imagery',
+    term: 'Imagery',
+    plain: 'Words that make you see, hear, smell, taste or feel something.',
+    example: '"Burnt toast" puts a smell in the room. "Bad breakfast" does not.',
+  },
 ]
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(GLOSSARY.map((g) => [g.id, g]))

@@ -5,6 +5,7 @@ import { getRoom, type RoomId } from './rooms'
 /** Each room loads only when you open it, which keeps the app quick to start. */
 const ROOM_VIEWS: Partial<Record<RoomId, LazyExoticComponent<ComponentType<{ drillId?: string }>>>> = {
   booth: lazy(() => import('../rooms/booth/BoothRoom')),
+  notebook: lazy(() => import('../rooms/notebook/NotebookRoom')),
   voice: lazy(() => import('../rooms/voice/VoiceRoom')),
 }
 

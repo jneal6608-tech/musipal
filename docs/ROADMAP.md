@@ -61,13 +61,13 @@ Build in order. Each milestone should leave the app usable. Check items off as t
 - [x] Friend test log + own-call re-check
 
 ## M5 — Notebook (see docs/rooms/notebook.md)
-- [ ] Editor for drafts, saved locally
-- [ ] Crutch-word tracker (on by default)
-- [ ] Optional lenses: "make them feel it" (show vs tell + abstract words), senses tracker
-- [ ] One feeling, five scenes + Feeling Library
-- [ ] Object rule, zoom ladder, rewrite ladder drills
-- [ ] Optional banned-words drill
-- [ ] Re-read a week later (self-rating only)
+- [x] Editor for drafts, saved locally
+- [x] Crutch-word tracker (on by default)
+- [x] Optional lenses: "make them feel it" (show vs tell + abstract words), senses tracker
+- [x] One feeling, five scenes + Feeling Library
+- [x] Object rule, zoom ladder, rewrite ladder drills
+- [x] Optional banned-words drill
+- [x] Re-read a week later (self-rating only)
 
 ## M6 — Studio (see docs/rooms/studio.md)
 - [ ] Ear gym: frequency, chord quality, BPM, spot-the-difference

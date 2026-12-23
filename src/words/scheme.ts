@@ -93,14 +93,16 @@ export function analyseScheme(book: WordBook, text: string): Scheme {
       while (n < A.length && n < B.length && A[A.length - 1 - n].v === B[B.length - 1 - n].v) n++
       if (n < 2 || rows[a].join(' ').toLowerCase() === rows[b].join(' ').toLowerCase()) continue
       if (cleanWord(rows[a][rows[a].length - 1]) === cleanWord(rows[b][rows[b].length - 1]) && n < 3) continue
+      // "the air" / "the chair" is just a rhyme with a small word before it, not a multi.
+      if (n === 2 && [[a, A], [b, B]].some(([row, seq]) => SMALL.has(cleanWord(rows[row as number][(seq as typeof A).at(-2)!.j])))) continue
       multis.push({ a, b, syllables: n })
       for (const [row, seq] of [[a, A], [b, B]] as const)
         for (let k = 1; k <= n; k++) {
           const w = lines[row][seq[seq.length - k].j]
           w.multi = true
-          w.role ??= 'end'
+          if (seq[seq.length - k].j === rows[row].length - 1) w.role = 'end'
         }
     }
-  lines.forEach((l) => l.forEach((w) => w.role && (w.vowel = vowelOf(w.text))))
+  lines.forEach((l) => l.forEach((w) => (w.role || (w.multi && !SMALL.has(cleanWord(w.text)))) && (w.vowel = vowelOf(w.text))))
   return { lines, letters, multis }
 }

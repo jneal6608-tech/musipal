@@ -257,3 +257,11 @@ audio {
   color: var(--muted);
   max-width: 60ch;
 }
+
+/* A label sitting above its text box. */
+label.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+}

@@ -1,0 +1,103 @@
+.draft-list {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.draft-item {
+  display: grid;
+  gap: 0.2rem;
+  text-align: left;
+  margin: 0;
+}
+
+.draft-title {
+  flex: 1;
+  min-width: 12rem;
+  font-weight: 600;
+}
+
+.draft-text {
+  width: 100%;
+  min-height: 45vh;
+  margin: 0.75rem 0;
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.versions,
+.lens-block {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.versions pre,
+.reread {
+  white-space: pre-wrap;
+  font-family: inherit;
+  line-height: 1.7;
+}
+
+.feel-lines {
+  margin: 0.6rem 0;
+  line-height: 1.8;
+}
+
+.feel {
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--line);
+  white-space: pre-wrap;
+}
+
+.feel.names {
+  border-left-color: #ffb057;
+}
+
+.feel.shows {
+  border-left-color: var(--good);
+}
+
+.m-feeling {
+  color: #ffb057;
+}
+
+.m-abstract {
+  border-bottom: 2px dotted var(--muted);
+}
+
+.m-image {
+  color: var(--good);
+}
+
+.nb-example {
+  margin: 0.6rem 0;
+  padding: 0.6rem 1rem;
+  border-left: 3px solid var(--accent-2);
+  font-style: italic;
+}
+
+.fav {
+  display: block;
+  padding: 0.35rem 0;
+}
+
+.months {
+  width: 100%;
+}
+
+.months td:first-child {
+  width: 6rem;
+}
+
+.months td:last-child {
+  width: 3rem;
+  text-align: right;
+}
+
+.month-bar {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--accent);
+}

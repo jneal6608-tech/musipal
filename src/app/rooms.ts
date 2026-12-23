@@ -62,7 +62,7 @@ export const ROOMS: RoomInfo[] = [
     emoji: '📓',
     trains: 'Songwriting: feeling-to-scene drills, crutch words, editing instincts',
     milestone: 'M5',
-    open: false,
+    open: true,
     coming: [
       'Draft editor, saved on this device',
       'Crutch-word tracker',

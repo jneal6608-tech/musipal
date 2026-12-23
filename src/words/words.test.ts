@@ -29,6 +29,8 @@ it('colours a rhyme scheme', () => {
   const s = analyseScheme(book, 'The kettle starts to whistle and the steam is in the air\nThe toaster pops a slice and there is butter on the chair\nA spider in the corner weaves a net\nThe neighbour keeps a parrot as a pet')
   expect(s.letters).toEqual(['A', 'A', 'B', 'B'])
   expect(s.lines[0].at(-1)).toMatchObject({ role: 'end' })
+  expect(s.multis).toEqual([])
+  expect(s.lines[0].at(-2)!.role).toBeUndefined()
   const i = analyseScheme(book, 'The baker is a maker of a loaf')
   expect(i.lines[0].filter((w) => w.role === 'internal').map((w) => w.text)).toEqual(['baker', 'maker'])
   const m = analyseScheme(book, 'We parked beside the train station\nThe tourists found the rain patient')
