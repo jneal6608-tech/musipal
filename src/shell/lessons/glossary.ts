@@ -313,6 +313,54 @@ export const GLOSSARY: GlossaryEntry[] = [
     plain: 'The even slots a bar is split into, so rhythms can be drawn and measured.',
     example: 'The squares on graph paper.',
   },
+  {
+    id: 'transcriber',
+    term: 'Listener (transcriber)',
+    plain: 'A program that writes down the words it hears. MusicPal runs it on your Chromebook, so your voice is never sent anywhere.',
+    example: 'The live captions on a video call.',
+  },
+  {
+    id: 'vowel-sound',
+    term: 'Vowel sound',
+    plain: 'The open, singable part of a syllable. Rhyme lives here, whatever the spelling.',
+    example: 'Say "blue" and hold it. The part you can hold is the vowel.',
+  },
+  {
+    id: 'internal-rhyme',
+    term: 'Internal rhyme',
+    plain: 'A rhyme inside a line instead of at its end.',
+    example: '"The cook took a look": three rhymes before the sentence is over.',
+  },
+  {
+    id: 'multi',
+    term: 'Multi (multi-syllable rhyme)',
+    plain: 'A rhyme that matches on two or more syllables in a row.',
+    example: '"Making toast" and "baking roast" match three times over.',
+  },
+  {
+    id: 'near-rhyme',
+    term: 'Near rhyme',
+    plain: 'Words that share a vowel but end in different sounds.',
+    example: '"Cake" and "late": close enough for the ear when said with rhythm.',
+  },
+  {
+    id: 'homophone',
+    term: 'Homophone',
+    plain: 'Two words that sound identical but mean different things.',
+    example: '"Flour" for the cake, "flower" for the vase.',
+  },
+  {
+    id: 'pivot',
+    term: 'Pivot word',
+    plain: 'The word that carries both meanings and turns the line from one to the other.',
+    example: 'The hinge on a door: one part, and it belongs to both sides.',
+  },
+  {
+    id: 'friend-test',
+    term: 'Friend test',
+    plain: 'Saying a line to someone once, without explaining, and asking what they heard.',
+    example: 'Asking someone to follow your recipe while you stay quiet.',
+  },
 ]
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(GLOSSARY.map((g) => [g.id, g]))

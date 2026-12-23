@@ -47,18 +47,18 @@ Build in order. Each milestone should leave the app usable. Check items off as t
 - [x] Two-voice meter
 
 ## M4 — Booth: words
-- [ ] Transcription of takes (word timings)
-- [ ] Clarity test
-- [ ] Rhyme scheme lens (vowel color-coding)
-- [ ] Rhyme sprint
-- [ ] Freestyle word drops
-- [ ] Constraint cards
-- [ ] Wordplay lessons + examples
-- [ ] Double-meaning forge with two-color meaning map
-- [ ] Sound-alike finder
-- [ ] Setup & payoff marking
-- [ ] Wordplay map
-- [ ] Friend test log + own-call re-check
+- [x] Transcription of takes (word timings)
+- [x] Clarity test
+- [x] Rhyme scheme lens (vowel color-coding)
+- [x] Rhyme sprint
+- [x] Freestyle word drops
+- [x] Constraint cards
+- [x] Wordplay lessons + examples
+- [x] Double-meaning forge with two-color meaning map
+- [x] Sound-alike finder
+- [x] Setup & payoff marking
+- [x] Wordplay map
+- [x] Friend test log + own-call re-check
 
 ## M5 — Notebook (see docs/rooms/notebook.md)
 - [ ] Editor for drafts, saved locally

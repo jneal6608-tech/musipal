@@ -1,22 +1,25 @@
-import { useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { noteName } from '../../audio/notes'
 import { Term } from '../../shell/lessons/Term'
 import { Why } from '../../shell/lessons/Why'
 import { setLens, useLens } from '../../shell/settings/settings'
+import { useTranscriber } from '../../words/asr'
 import { contour, voiceStats } from './measure'
 import { breathGaps, longRuns, perBar, pocket } from './rhythm'
 import type { SessionResult } from './session'
+import { AsrBox, SchemeView } from './words/parts'
 
 const LIST = [
   ['booth.pocket', 'Pocket'],
   ['booth.rhythm', 'Rhythm'],
   ['booth.delivery', 'Delivery'],
   ['booth.breath', 'Breath'],
+  ['booth.rhymeScheme', 'Rhyme scheme'],
 ] as const
 
 /** Lens switches plus a panel for each one that is on. Everything here is a measurement, never a rating. */
 export function LensPanels({ r }: { r: SessionResult }) {
-  const on = [useLens('booth.pocket'), useLens('booth.rhythm'), useLens('booth.delivery'), useLens('booth.breath')]
+  const on = [useLens('booth.pocket'), useLens('booth.rhythm'), useLens('booth.delivery'), useLens('booth.breath'), useLens('booth.rhymeScheme')]
   return (
     <div className="lens-panel">
       <div className="row">
@@ -33,6 +36,7 @@ export function LensPanels({ r }: { r: SessionResult }) {
       {on[1] && <RhythmLens r={r} />}
       {on[2] && <DeliveryLens r={r} />}
       {on[3] && <BreathLens r={r} />}
+      {on[4] && <RhymeLens r={r} />}
     </div>
   )
 }
@@ -175,6 +179,41 @@ function BreathLens({ r }: { r: SessionResult }) {
         )}
       </p>
       <Why>Running out of air makes the ends of lines quiet and rushed. Knowing where the gaps are lets you plan breaths before you record.</Why>
+    </div>
+  )
+}
+
+function RhymeLens({ r }: { r: SessionResult }) {
+  const t = useTranscriber()
+  const [text, setText] = useState('')
+  return (
+    <div className="lens-panel">
+      <h3>
+        <Term id="rhyme-scheme">Rhyme scheme</Term>
+      </h3>
+      <label className="stack">
+        The words you said, one bar per line
+        <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <button
+        type="button"
+        className="small"
+        style={{ marginTop: '0.5rem' }}
+        disabled={t.phase !== 'idle'}
+        onClick={async () => {
+          const h = await t.run(r.voice, r.sampleRate)
+          if (!h) return
+          // Break the words into bars using when each one was said.
+          const bars: string[][] = Array.from({ length: r.bars }, () => [])
+          for (const w of h.words) bars[Math.max(0, Math.min(r.bars - 1, Math.floor((w.start * r.bpm) / 240 + 0.03)))].push(w.text)
+          setText(bars.map((b) => b.join(' ')).join('\n').trim())
+        }}
+      >
+        Write down what I said
+      </button>
+      <AsrBox t={t} />
+      <SchemeView text={text} />
+      <Why>Rhyme is a sound pattern, so it's easier to hear than to see. The colours make it visible.</Why>
     </div>
   )
 }

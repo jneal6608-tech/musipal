@@ -9,6 +9,9 @@ import { TempoLadder, VanishingMetronome } from './drills/Pocket'
 import { Transcribe } from './drills/Transcribe'
 import { TwoVoice } from './drills/TwoVoice'
 import { GhostTakes, Verse } from './drills/Verse'
+import { Clarity, RhymeScheme } from './words/Clarity'
+import { ConstraintCards, RhymeSprint, SoundAlikes, WordDrops } from './words/Sprint'
+import { Forge, SetupPayoff, WORDPLAY_LESSONS, WordplayMap } from './words/Wordplay'
 
 const DRILLS: DrillInfo[] = [
   { id: 'verse', name: 'Record over a beat', emoji: '🎙️', blurb: 'Your verse on the flow map, with optional lenses.', group: 'Record', Component: Verse },
@@ -20,6 +23,15 @@ const DRILLS: DrillInfo[] = [
   { id: 'transplant', name: 'Flow transplant', emoji: '🌱', blurb: 'Your bars, a different rhythm.', group: 'Flow', Component: FlowTransplant },
   { id: 'switch-up', name: 'Switch-up trainer', emoji: '🔀', blurb: 'A new pattern every 4 bars.', group: 'Flow', Component: SwitchUp },
   { id: 'transcribe', name: 'Flow transcription', emoji: '📝', blurb: 'Tap a rhythm by ear.', group: 'Flow', Component: Transcribe },
+  { id: 'clarity', name: 'Clarity test', emoji: '🔎', blurb: 'Which words come through?', group: 'Words and rhyme', Component: Clarity },
+  { id: 'scheme', name: 'Rhyme scheme', emoji: '🌈', blurb: 'Your bars, coloured by sound.', group: 'Words and rhyme', Component: RhymeScheme },
+  { id: 'rhyme-sprint', name: 'Rhyme sprint', emoji: '🏁', blurb: 'One word, 30 seconds.', group: 'Words and rhyme', Component: RhymeSprint },
+  { id: 'drops', name: 'Word drops', emoji: '🪂', blurb: 'Freestyle with surprise words.', group: 'Words and rhyme', Component: WordDrops },
+  { id: 'constraints', name: 'Constraint cards', emoji: '🃏', blurb: 'Draw a rule, write around it.', group: 'Words and rhyme', Component: ConstraintCards },
+  { id: 'forge', name: 'Double-meaning forge', emoji: '⚒️', blurb: 'Give both meanings support.', group: 'Wordplay', Component: Forge },
+  { id: 'setup-payoff', name: 'Setup and payoff', emoji: '🎯', blurb: 'Mark what plants and what lands.', group: 'Wordplay', Component: SetupPayoff },
+  { id: 'alikes', name: 'Sound-alike finder', emoji: '👯‍♂️', blurb: 'Words that sound the same.', group: 'Wordplay', Component: SoundAlikes },
+  { id: 'play-map', name: 'Wordplay map', emoji: '🗺️', blurb: 'What you use most, and never.', group: 'Wordplay', Component: WordplayMap },
 ]
 
 const beat = (c: AudioContext, spb: number, extra?: (t: number) => void) => {
@@ -85,6 +97,7 @@ const LESSONS: DrillLesson[] = [
       { heading: 'Quick and quiet', body: <p>Open your mouth and let your belly drop. It takes about a quarter of a second, the time it takes to blink twice.</p> },
     ],
   },
+  ...WORDPLAY_LESSONS,
 ]
 
 export default function BoothRoom({ drillId }: { drillId?: string }) {

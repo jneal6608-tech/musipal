@@ -9,6 +9,14 @@ export default defineConfig({
   base: '/musipal/',
   plugins: [
     react(),
+    {
+      // The speech engine is fetched (and saved) only when speech is first used,
+      // so the 27 MB copy the bundler would add to the site is never needed.
+      name: 'drop-unused-speech-engine',
+      generateBundle(_, bundle) {
+        for (const f of Object.keys(bundle)) if (f.endsWith('.wasm')) delete bundle[f]
+      },
+    },
     // Makes MusicPal installable and able to run with no internet.
     VitePWA({
       // Ask before updating, so an update never interrupts a recording.
@@ -32,10 +40,13 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,txt}'],
+        // The word-sound list is 2.4 MB. Keep it on the device so rhyme tools work offline.
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
     }),
   ],
+  worker: { format: 'es' },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],

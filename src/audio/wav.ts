@@ -1,18 +1,25 @@
-/** Turn raw samples into a small WAV file (mono, 16-bit, resampled down to save space). */
-export function encodeWav(samples: Float32Array, fromRate: number, toRate = 16000): Blob {
-  const rate = Math.min(toRate, fromRate)
-  const ratio = fromRate / rate
-  const n = Math.floor(samples.length / ratio)
-  const out = new Int16Array(n)
-  for (let i = 0; i < n; i++) {
-    // Average the samples that fold into one, a simple anti-alias filter.
+/** Lower the sample rate, averaging the samples that fold into one (a simple anti-alias filter). */
+export function resample(samples: Float32Array, fromRate: number, toRate: number): Float32Array {
+  const ratio = fromRate / Math.min(toRate, fromRate)
+  if (ratio === 1) return samples
+  const out = new Float32Array(Math.floor(samples.length / ratio))
+  for (let i = 0; i < out.length; i++) {
     const a = Math.floor(i * ratio)
     const b = Math.max(a + 1, Math.floor((i + 1) * ratio))
     let sum = 0
     for (let k = a; k < b; k++) sum += samples[k]
-    out[i] = Math.max(-1, Math.min(1, sum / (b - a))) * 32767
+    out[i] = sum / (b - a)
   }
-  return new Blob([wavHeader(n * 2, 1, rate), out], { type: 'audio/wav' })
+  return out
+}
+
+/** Turn raw samples into a small WAV file (mono, 16-bit, resampled down to save space). */
+export function encodeWav(samples: Float32Array, fromRate: number, toRate = 16000): Blob {
+  const rate = Math.min(toRate, fromRate)
+  const x = resample(samples, fromRate, rate)
+  const out = new Int16Array(x.length)
+  for (let i = 0; i < x.length; i++) out[i] = Math.max(-1, Math.min(1, x[i])) * 32767
+  return new Blob([wavHeader(out.length * 2, 1, rate), out], { type: 'audio/wav' })
 }
 
 /** Stereo/mono full-quality WAV from an AudioBuffer (used for exports). */
