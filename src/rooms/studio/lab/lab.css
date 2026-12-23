@@ -1,0 +1,307 @@
+.lab-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.lab-title {
+  flex: 1;
+  min-width: 10rem;
+  font-weight: 700;
+}
+
+.track-name {
+  width: 9rem;
+}
+
+.lab-tools {
+  margin-bottom: 0.6rem;
+}
+
+
+.track-tabs {
+  margin-bottom: 0.75rem;
+  gap: 0.5rem;
+}
+
+.track-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.track-tab.on {
+  border-color: var(--accent);
+  background: rgb(155 135 255 / 15%);
+}
+
+.track-tab.off {
+  opacity: 0.55;
+}
+
+.ms {
+  min-width: 1.8rem;
+  padding-inline: 0.3rem;
+}
+
+.ms.muted-on {
+  background: #6b3b3b;
+}
+
+.ms.solo-on {
+  background: #6b5d1f;
+}
+
+.rec-on {
+  border-color: #ff6b6b;
+  color: #ff9c9c;
+}
+
+.lab-scroll {
+  position: relative;
+  overflow-x: auto;
+}
+
+.lab-steps {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+
+.lab-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.5rem;
+}
+
+.lab-name {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-height: 30px;
+  padding: 0 0.6rem;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lab-cells {
+  display: grid;
+  gap: 3px;
+}
+
+.cell {
+  min-width: 0;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 5px;
+  background: var(--bg);
+  font-size: 0.75rem;
+  touch-action: none;
+}
+
+.cell.beat {
+  border-color: #6f60a3;
+}
+
+.cell.bar {
+  border-left: 3px solid var(--accent-2);
+}
+
+.cell.on {
+  background: var(--accent);
+  color: #14111f;
+}
+
+.lab-head {
+  position: absolute;
+  inset: 0 0 0 7rem;
+  pointer-events: none;
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 2px;
+  background: #fff;
+  pointer-events: none;
+}
+
+.lab-scroll.roll {
+  max-height: 24rem;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.roll-inner {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+}
+
+.roll-keys {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+}
+
+.roll-keys button {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0 0.35rem 0 0;
+  border: 0;
+  border-bottom: 1px solid #c9c2de;
+  border-radius: 0;
+  background: #f4f0ff;
+  color: #14111f;
+  font-size: 0.65rem;
+  line-height: 1;
+  text-align: right;
+}
+
+.roll-keys button.black {
+  background: #231d38;
+  color: #fff;
+}
+
+.roll-grid {
+  position: relative;
+  touch-action: none;
+  cursor: crosshair;
+  background-image: linear-gradient(to right, rgb(255 255 255 / 7%) 1px, transparent 1px);
+}
+
+.roll-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 6%);
+  pointer-events: none;
+}
+
+.roll-row.black {
+  background: rgb(0 0 0 / 22%);
+}
+
+.roll-row.out {
+  background: rgb(0 0 0 / 50%);
+}
+
+.roll-row.home {
+  background: rgb(155 135 255 / 14%);
+}
+
+.roll-beat {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #6f60a3;
+  pointer-events: none;
+}
+
+.roll-beat.bar {
+  width: 2px;
+  background: var(--accent-2);
+}
+
+.roll-note {
+  position: absolute;
+  overflow: hidden;
+  padding-left: 4px;
+  border-right: 4px solid rgb(0 0 0 / 35%);
+  border-radius: 4px;
+  background: var(--accent);
+  color: #14111f;
+  font-size: 0.65rem;
+  line-height: 16px;
+  cursor: grab;
+  user-select: none;
+}
+
+.roll-note.held {
+  background: var(--accent-2);
+}
+
+.mixer {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.75rem;
+}
+
+.strip {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.strip.master {
+  border-color: var(--accent);
+}
+
+.knob {
+  display: grid;
+  grid-template-columns: 3.8rem 1fr 4.4rem;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.knob input {
+  min-width: 0;
+  width: 100%;
+}
+
+.kit {
+  margin-top: 0.9rem;
+}
+
+.kit summary {
+  margin-bottom: 0.6rem;
+}
+
+.blocks {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.blocks li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.blocks li.now:not(.still) {
+  background: rgb(155 135 255 / 18%);
+}
+
+.block-tracks {
+  flex: 1;
+}
+
+.sample-box {
+  margin-bottom: 0.75rem;
+}
+
+.sample-box svg {
+  width: 100%;
+  height: 60px;
+  border-radius: 8px;
+  background: var(--bg);
+}

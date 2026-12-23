@@ -8,10 +8,12 @@ import { ChordLab } from './ChordLab'
 import { BpmGuess, ChordQuality, FrequencyGuess, SpotDifference } from './EarGym'
 import { FeelingPrompts, FinishTimer } from './Making'
 import { MixDoctor } from './MixDoctor'
+import { Lab } from './lab/Lab'
 import { BeatPuzzles } from './Puzzles'
 import './studio.css'
 
 const DRILLS: DrillInfo[] = [
+  { id: 'lab', name: 'Production lab', emoji: '🧪', blurb: 'Make your own beats, start to finish.', group: 'Make something', Component: Lab },
   { id: 'freq', name: 'Frequency guess', emoji: '🎚️', blurb: 'Which part was turned up?', group: 'Ear gym', Component: FrequencyGuess },
   { id: 'chord-quality', name: 'Chord quality', emoji: '🎹', blurb: 'Major, minor or other?', group: 'Ear gym', Component: ChordQuality },
   { id: 'bpm-guess', name: 'BPM guess', emoji: '⏱️', blurb: 'How fast is it?', group: 'Ear gym', Component: BpmGuess },

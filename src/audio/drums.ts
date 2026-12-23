@@ -37,36 +37,47 @@ function hiss(c: BaseAudioContext, t: number, type: BiquadFilterType, freq: numb
   f.frequency.value = freq
   f.Q.value = q
   n.connect(f).connect(env(c, t, peak, decay, out))
-  n.start(t, (t * 7.3) % 0.5, decay + 0.05)
+  // Long hits loop the one-second noise, so a stretched sound doesn't stop early.
+  n.loop = true
+  n.start(t, (t * 7.3) % 0.5)
+  n.stop(t + decay + 0.05)
 }
 
-export function playDrum(c: BaseAudioContext, id: DrumId, t: number, vel = 1, out: AudioNode = c.destination): void {
+/** Change how a drum sounds. 1 = as built. */
+export interface DrumShape {
+  tune?: number
+  length?: number
+}
+
+export function playDrum(c: BaseAudioContext, id: DrumId, t: number, vel = 1, out: AudioNode = c.destination, shape: DrumShape = {}): void {
+  const p = shape.tune ?? 1
+  const l = shape.length ?? 1
   switch (id) {
     case 'kick':
-      sweep(c, t, 150, 45, 0.09, 0.38, vel * 0.95, out)
-      hiss(c, t, 'highpass', 3000, 0.012, vel * 0.25, out)
+      sweep(c, t, 150 * p, 45 * p, 0.09, 0.38 * l, vel * 0.95, out)
+      hiss(c, t, 'highpass', 3000 * p, 0.012 * l, vel * 0.25, out)
       break
     case 'snare':
-      sweep(c, t, 240, 170, 0.05, 0.13, vel * 0.5, out, 'triangle')
-      hiss(c, t, 'highpass', 1500, 0.19, vel * 0.5, out)
+      sweep(c, t, 240 * p, 170 * p, 0.05, 0.13 * l, vel * 0.5, out, 'triangle')
+      hiss(c, t, 'highpass', 1500 * p, 0.19 * l, vel * 0.5, out)
       break
     case 'clap':
-      for (const d of [0, 0.011, 0.023]) hiss(c, t + d, 'bandpass', 1500, d === 0.023 ? 0.16 : 0.02, vel * 0.7, out, 1.1)
+      for (const d of [0, 0.011, 0.023]) hiss(c, t + d, 'bandpass', 1500 * p, d === 0.023 ? 0.16 * l : 0.02, vel * 0.7, out, 1.1)
       break
     case 'hat':
-      hiss(c, t, 'highpass', 8000, 0.05, vel * 0.32, out)
+      hiss(c, t, 'highpass', 8000 * p, 0.05 * l, vel * 0.32, out)
       break
     case 'openhat':
-      hiss(c, t, 'highpass', 7000, 0.32, vel * 0.3, out)
+      hiss(c, t, 'highpass', 7000 * p, 0.32 * l, vel * 0.3, out)
       break
     case 'rim':
-      sweep(c, t, 1700, 900, 0.01, 0.035, vel * 0.45, out, 'triangle')
+      sweep(c, t, 1700 * p, 900 * p, 0.01, 0.035 * l, vel * 0.45, out, 'triangle')
       break
     case 'tom':
-      sweep(c, t, 190, 85, 0.15, 0.32, vel * 0.7, out)
+      sweep(c, t, 190 * p, 85 * p, 0.15, 0.32 * l, vel * 0.7, out)
       break
     case 'perc':
-      sweep(c, t, 820, 560, 0.04, 0.1, vel * 0.4, out)
+      sweep(c, t, 820 * p, 560 * p, 0.04, 0.1 * l, vel * 0.4, out)
       break
   }
 }

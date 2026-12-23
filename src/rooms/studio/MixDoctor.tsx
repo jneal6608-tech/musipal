@@ -1,8 +1,10 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState, type ReactNode } from 'react'
 import { getAudioContext } from '../../audio/engine'
 import { balance, bandPower, BANDS, clipping, loudness } from '../../audio/mix'
 import { usePlayer, type Sound } from '../../audio/player'
 import { mono } from '../../audio/tempo'
+import { db, getBlob } from '../../db/db'
 import { Term } from '../../shell/lessons/Term'
 import { Why } from '../../shell/lessons/Why'
 import { DrillPage } from '../../ui/DrillPage'
@@ -62,7 +64,8 @@ export function MixDoctor() {
   const [err, setErr] = useState('')
   const p = usePlayer()
 
-  async function open(f: File) {
+  const vault = useLiveQuery(() => db.vault.where('kind').equals('loop').reverse().toArray(), [], [])
+  async function open(f: Blob, name: string) {
     setBusy(true)
     setErr('')
     setR(null)
@@ -71,7 +74,7 @@ export function MixDoctor() {
       const buf = await getAudioContext().decodeAudioData(await f.arrayBuffer())
       // Let "Measuring…" appear before the heavy part starts.
       await new Promise((ok) => setTimeout(ok, 30))
-      setR(analyse(buf, f.name))
+      setR(analyse(buf, name))
     } catch {
       setErr("Chrome couldn't open that file. Export it from BandLab as WAV or MP3 and try again.")
     }
@@ -106,8 +109,29 @@ export function MixDoctor() {
       <div className="card">
         <label className="stack">
           A beat you exported (WAV or MP3). It stays on this Chromebook.
-          <input type="file" accept="audio/*" disabled={busy} onChange={(e) => e.target.files?.[0] && open(e.target.files[0])} />
+          <input type="file" accept="audio/*" disabled={busy} onChange={(e) => e.target.files?.[0] && open(e.target.files[0], e.target.files[0].name)} />
         </label>
+        {vault.length > 0 && (
+          <label>
+            Or from your vault{' '}
+            <select
+              value=""
+              disabled={busy}
+              onChange={async (e) => {
+                const v = vault.find((x) => x.id === Number(e.target.value))
+                const b = v?.audioId ? await getBlob(v.audioId) : undefined
+                if (v && b) void open(b, v.title)
+              }}
+            >
+              <option value="">Pick a loop…</option>
+              {vault.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {busy && <p className="muted">Measuring…</p>}
         {err && <p className="bad">{err}</p>}
       </div>
