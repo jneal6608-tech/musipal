@@ -1,5 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, useMemo } from 'react'
+import { rapFocus } from '../../shell/focus'
+import { FocusPoint } from '../../shell/FocusPoint'
 import { Link } from 'react-router'
 import type { BeatKind } from '../../audio/beat'
 import { getAudioContext, resumeAudio } from '../../audio/engine'
@@ -367,7 +369,7 @@ export function FlowMap({
 }
 
 /** Playback and save buttons for a finished recording. */
-export function SessionActions({ r, drill, results, spread }: { r: SessionResult; drill: string; results?: Take['results']; spread?: number }) {
+export function SessionActions({ r, drill, results, spread, from = 0, focus: showFocus = true }: { r: SessionResult; drill: string; results?: Take['results']; spread?: number; from?: number; focus?: boolean }) {
   const stop = useRef<(() => void) | null>(null)
   const [savedFor, setSavedFor] = useState<SessionResult | null>(null)
   useEffect(() => () => stop.current?.(), [])
@@ -375,7 +377,13 @@ export function SessionActions({ r, drill, results, spread }: { r: SessionResult
     stop.current?.()
     stop.current = await playBack(r, beat)
   }
+  const focus = useMemo(
+    // `from` skips bars that were only for listening, so bar numbers match what's on screen.
+    () => (showFocus ? rapFocus(r.onsets.filter((o) => o >= from * 4 - 0.12).map((o) => o - from * 4), r.bpm, r.bars - from) : null),
+    [r, from, showFocus],
+  )
   return (
+    <>
     <div className="row">
       <button type="button" onClick={() => play(true)}>
         ▶ With beat
@@ -400,6 +408,8 @@ export function SessionActions({ r, drill, results, spread }: { r: SessionResult
         </button>
       )}
     </div>
+    <FocusPoint f={focus} />
+    </>
   )
 }
 

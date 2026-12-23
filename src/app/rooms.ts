@@ -76,7 +76,7 @@ export const ROOMS: RoomInfo[] = [
     emoji: '🧠',
     trains: 'Daily sessions, auto difficulty, spaced comeback, explanations',
     milestone: 'M7',
-    open: false,
+    open: true,
     coming: [
       'Daily 20–30 minute session builder',
       'Drills that adjust to keep you at about 80% success',

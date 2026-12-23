@@ -1,0 +1,11 @@
+.focus-point {
+  margin-top: 0.9rem;
+  padding: 0.7rem 1rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--bg);
+}
+
+.focus-point p {
+  margin: 0.3rem 0 0;
+}

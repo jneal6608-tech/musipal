@@ -33,7 +33,7 @@ function Result({ r, m, targets, from, bars, div, drill, children }: { r: Sessio
       </p>
       {children}
       <FlowMap bars={bars} div={div} bpm={r.bpm} targets={shift(targets)} layers={[{ onsets: shift(r.onsets), color: 'var(--accent-2)', label: 'your syllables' }]} />
-      <SessionActions r={r} drill={drill} results={{ 'match %': Math.round(m.score * 100) }} />
+      <SessionActions r={r} from={from} drill={drill} results={{ 'match %': Math.round(m.score * 100) }} />
     </>
   )
 }
@@ -267,7 +267,7 @@ export function SwitchUp() {
                 targets={res.parts.flatMap((p, i) => repeatBars(makeBar(p.kind), 3, i * 4 + 1))}
                 layers={[{ onsets: res.r.onsets, color: 'var(--accent-2)', label: 'your syllables' }]}
               />
-              <SessionActions r={res.r} drill="switch-up" />
+              <SessionActions r={res.r} drill="switch-up" focus={false} />
             </>
           )}
         </div>

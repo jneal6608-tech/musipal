@@ -79,11 +79,11 @@ Build in order. Each milestone should leave the app usable. Check items off as t
 - [x] Lessons + before/after audio examples
 
 ## M7 — Coach + full progression (see docs/rooms/coach.md)
-- [ ] Daily session builder
-- [ ] Auto difficulty across objective drills
-- [ ] Spaced comeback scheduler
-- [ ] Ask the Coach — copy-prompt mode (free)
-- [ ] One focus point after a take (objective measurements only)
-- [ ] Boss challenges
-- [ ] Then vs now monthly comparison
+- [x] Daily session builder
+- [x] Auto difficulty across objective drills
+- [x] Spaced comeback scheduler
+- [x] Ask the Coach — copy-prompt mode (free)
+- [x] One focus point after a take (objective measurements only)
+- [x] Boss challenges
+- [x] Then vs now monthly comparison
 - [ ] Optional: serverless API mode for the Coach (key stays server-side)

@@ -4,6 +4,8 @@ import { useDrill } from '../../../shell/difficulty'
 import { Term } from '../../../shell/lessons/Term'
 import { Why } from '../../../shell/lessons/Why'
 import { logDrill } from '../../../shell/progress/logDrill'
+import { holdFocus } from '../../../shell/focus'
+import { FocusPoint } from '../../../shell/FocusPoint'
 import { DrillPage } from '../../../ui/DrillPage'
 import { PitchGraph, Readout, SaveTakeButton } from '../parts'
 import { segmentNotes, steadiness, type Reading, type Steadiness as Result } from '../scoring'
@@ -94,6 +96,7 @@ export function Steadiness() {
           </div>
           <PitchGraph readings={res.readings} from={res.from} to={res.to} />
           <SaveTakeButton capture={res.cap} room="voice" drill="steadiness" results={{ 'wobble (cents)': Math.round(res.r.wobble), 'drift (cents/s)': Math.round(res.r.drift) }} />
+          <FocusPoint f={holdFocus(res.r)} />
           <Why>A steady note is easier to layer, tune and harmonise with. Deliberate vibrato also shows as wobble here, so use this drill with a straight, plain note.</Why>
         </div>
       )}

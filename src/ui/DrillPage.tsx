@@ -31,9 +31,16 @@ export function DrillPage({
   const r = getRoom(room)!
   return (
     <div>
-      <Link to={`/room/${room}`} className="small-text">
-        ← {r.emoji} {r.name}
-      </Link>
+      <div className="row">
+        <Link to={`/room/${room}`} className="small-text">
+          ← {r.emoji} {r.name}
+        </Link>
+        {room !== 'coach' && (
+          <Link to={`/room/coach/ask?about=${encodeURIComponent(title.replace(/^\P{L}+/u, ''))}`} className="small-text" style={{ marginLeft: 'auto' }}>
+            💬 Ask the Coach
+          </Link>
+        )}
+      </div>
       <div className="page-head" style={{ marginTop: '0.5rem' }}>
         <h1>{title}</h1>
         <p>{intro}</p>

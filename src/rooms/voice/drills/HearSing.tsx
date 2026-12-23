@@ -4,6 +4,8 @@ import { useDrill } from '../../../shell/difficulty'
 import { Term } from '../../../shell/lessons/Term'
 import { Why } from '../../../shell/lessons/Why'
 import { logDrill } from '../../../shell/progress/logDrill'
+import { pitchFocus } from '../../../shell/focus'
+import { FocusPoint } from '../../../shell/FocusPoint'
 import { DrillPage } from '../../../ui/DrillPage'
 import { Readout, SaveTakeButton } from '../parts'
 import { randomWalk } from '../patterns'
@@ -95,6 +97,7 @@ export function HearSing() {
             </button>
             <SaveTakeButton capture={last.e.capture} room="voice" drill="hear it, sing it" results={{ correct: `${last.m.correct}/${last.e.targets.length}` }} />
           </div>
+          <FocusPoint f={pitchFocus(last.m.cents, last.lock)} />
           <Why>Cents off shows how accurately your ear guides your voice. Settle time shows how quickly it does.</Why>
         </div>
       )}

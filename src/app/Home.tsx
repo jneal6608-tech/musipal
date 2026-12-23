@@ -4,8 +4,11 @@ import { Term } from '../shell/lessons/Term'
 import { useCalibration } from '../shell/latency/latencyStore'
 import { useMicPermission } from '../shell/mic/micPermission'
 import { isInstalled, useInstallPrompt } from './pwa'
+import { lazy, Suspense } from 'react'
 import { ROOMS } from './rooms'
 import './home.css'
+
+const Today = lazy(() => import('../rooms/coach/Today').then((m) => ({ default: m.Today })))
 
 export function Home() {
   const mic = useMicPermission()
@@ -100,13 +103,9 @@ export function Home() {
         </ol>
       </div>
 
-      <div className="card today">
-        <h2>Today's session</h2>
-        <p className="muted" style={{ margin: 0 }}>
-          The 🧠 Coach will build a 20–30 minute session for you here each day (coming in M7). For now, explore the setup
-          and record some takes.
-        </p>
-      </div>
+      <Suspense fallback={null}>
+        <Today />
+      </Suspense>
 
       <h2>Rooms</h2>
       <div className="grid" style={{ marginBottom: '1.5rem' }}>
@@ -115,7 +114,6 @@ export function Home() {
             <span className="room-emoji">{r.emoji}</span>
             <strong>{r.name}</strong>
             <span className="muted small-text">{r.trains}</span>
-            {!r.open && <span className="pill small-text">Opens in {r.milestone}</span>}
           </Link>
         ))}
       </div>

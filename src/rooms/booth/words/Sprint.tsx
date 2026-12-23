@@ -111,7 +111,7 @@ export function RhymeSprint() {
             <p className="small-text muted">≈ is a near rhyme. Orange words match on two syllables or more.</p>
           </div>
         )}
-        {r && t.phase === 'idle' && <SessionActions r={r} drill="rhyme sprint" results={heard !== null ? { rhymes: found.length } : undefined} />}
+        {r && t.phase === 'idle' && <SessionActions r={r} focus={false} drill="rhyme sprint" results={heard !== null ? { rhymes: found.length } : undefined} />}
       </div>
       <Why>The first rhyme that comes to mind is the one everybody else uses. Speed gets you past it to words that are more yours.</Why>
     </DrillPage>

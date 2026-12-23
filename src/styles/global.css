@@ -265,3 +265,29 @@ label.stack {
   align-items: stretch;
   gap: 0.35rem;
 }
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.6rem;
+  margin: 0.75rem 0;
+}
+
+.choices .right {
+  background: #1f4a3b;
+  border-color: var(--good);
+  opacity: 1;
+}
+
+.choices .wrong {
+  background: #4a2a2a;
+  border-color: #ff8a8a;
+  opacity: 1;
+}
+
+.nb-example {
+  margin: 0.6rem 0;
+  padding: 0.6rem 1rem;
+  border-left: 3px solid var(--accent-2);
+  font-style: italic;
+}

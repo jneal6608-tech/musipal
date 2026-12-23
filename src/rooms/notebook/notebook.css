@@ -70,13 +70,6 @@
   color: var(--good);
 }
 
-.nb-example {
-  margin: 0.6rem 0;
-  padding: 0.6rem 1rem;
-  border-left: 3px solid var(--accent-2);
-  font-style: italic;
-}
-
 .fav {
   display: block;
   padding: 0.35rem 0;

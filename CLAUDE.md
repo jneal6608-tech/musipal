@@ -34,7 +34,7 @@ Analysis lenses default to OFF unless a spec says otherwise. The user turns on w
 ## Stack (confirmed in M0)
 - Vite + React + TypeScript.
 - Web Audio API for playback, metronome, recording, analysis (AudioWorklet where real-time).
-- Pitch detection: YIN or McLeod (e.g. the `pitchy` library) in an AudioWorklet.
+- Pitch detection: McLeod via the `pitchy` library, about 40 times a second on the main thread (`src/rooms/voice/singer.ts`). Move it to an AudioWorklet if it stutters on the Chromebook.
 - Storage: IndexedDB via Dexie for takes, drafts, progress. No account system for v1.
 - Hosting: GitHub Pages, deployed automatically on push to `main`. Installable + offline (PWA).
 - AI Coach: starts in **copy-prompt mode** (app builds a prompt the user pastes into Claude — no API cost). Later: a small serverless function holding the Anthropic API key. Never put the API key in client code.

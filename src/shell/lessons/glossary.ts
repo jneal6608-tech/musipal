@@ -457,6 +457,18 @@ export const GLOSSARY: GlossaryEntry[] = [
     plain: 'Too many sounds sharing the low-middle range, so they blur together.',
     example: 'Mixing every paint colour and always getting brown.',
   },
+  {
+    id: 'spaced',
+    term: 'Spaced practice',
+    plain: 'Coming back to something after longer and longer breaks, just before you would forget it.',
+    example: 'Checking on a sleeping baby: often at first, then less and less.',
+  },
+  {
+    id: 'auto-difficulty',
+    term: 'Auto difficulty',
+    plain: 'The drill makes itself harder when you succeed and easier when you miss.',
+    example: 'A treadmill that speeds up only when you are keeping up.',
+  },
 ]
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(GLOSSARY.map((g) => [g.id, g]))

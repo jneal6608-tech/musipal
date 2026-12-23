@@ -7,6 +7,7 @@ const ROOM_VIEWS: Partial<Record<RoomId, LazyExoticComponent<ComponentType<{ dri
   booth: lazy(() => import('../rooms/booth/BoothRoom')),
   notebook: lazy(() => import('../rooms/notebook/NotebookRoom')),
   studio: lazy(() => import('../rooms/studio/StudioRoom')),
+  coach: lazy(() => import('../rooms/coach/CoachRoom')),
   voice: lazy(() => import('../rooms/voice/VoiceRoom')),
 }
 
