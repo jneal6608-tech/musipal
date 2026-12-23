@@ -18,19 +18,19 @@ Build in order. Each milestone should leave the app usable. Check items off as t
 - [x] Progress store + basic skill tree view (branches fill in as rooms ship)
 
 ## M2 — Voice room (see docs/rooms/voice.md)
-- [ ] Real-time pitch detection
-- [ ] Range finder → range map
-- [ ] Live pitch lane with target notes + blind mode (fading feedback)
-- [ ] Hear it, sing it + instant mirror
-- [ ] Steadiness meter
-- [ ] Melody Simon
-- [ ] Drone room
-- [ ] Voice-controlled game
-- [ ] Run builder
-- [ ] Harmony trainer
-- [ ] Sing over your chords
-- [ ] Voice care timer
-- [ ] Lessons + examples for each drill
+- [x] Real-time pitch detection
+- [x] Range finder → range map
+- [x] Live pitch lane with target notes + blind mode (fading feedback)
+- [x] Hear it, sing it + instant mirror
+- [x] Steadiness meter
+- [x] Melody Simon
+- [x] Drone room
+- [x] Voice-controlled game
+- [x] Run builder
+- [x] Harmony trainer
+- [x] Sing over your chords
+- [x] Voice care timer
+- [x] Lessons + examples for each drill
 
 ## M3 — Booth: rhythm (see docs/rooms/booth.md)
 - [ ] Metronome + beat player (load a BandLab export or built-in click/drum loop)

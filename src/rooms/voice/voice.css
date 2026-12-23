@@ -1,0 +1,118 @@
+.readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+}
+
+.readout-note {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.needle {
+  position: relative;
+  width: min(420px, 100%);
+  height: 18px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.needle-zone {
+  position: absolute;
+  left: 37.5%;
+  width: 25%;
+  top: 0;
+  bottom: 0;
+  background: rgb(79 209 161 / 22%);
+}
+
+.needle-dot {
+  position: absolute;
+  top: 1px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+.needle-dot.ok {
+  background: var(--good);
+}
+
+.readout-cents {
+  color: var(--muted);
+}
+
+.pitch-graph,
+.drill-canvas {
+  display: block;
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 0.75rem 0;
+}
+
+.piano {
+  display: flex;
+  height: 130px;
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  touch-action: manipulation;
+}
+
+.key {
+  padding: 0;
+  border-radius: 0 0 6px 6px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: 0.65rem;
+  flex: none;
+}
+
+.key:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.key.white {
+  width: 34px;
+  height: 100%;
+  background: #f4f0fb;
+  color: #333;
+  border: 1px solid #999;
+}
+
+.key.black {
+  width: 22px;
+  height: 62%;
+  margin: 0 -11px;
+  background: #221c33;
+  z-index: 1;
+  border: 1px solid #000;
+}
+
+.big-number {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.stats {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin: 0.75rem 0;
+}
+
+.stats > div {
+  display: flex;
+  flex-direction: column;
+}

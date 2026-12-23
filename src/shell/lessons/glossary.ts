@@ -169,6 +169,102 @@ export const GLOSSARY: GlossaryEntry[] = [
       'Once MusicPal has loaded once, it keeps a copy of itself on your Chromebook, so it opens and works with no internet.',
     example: 'Downloading a playlist before a flight so it plays in airplane mode.',
   },
+  {
+    id: 'octave',
+    term: 'Octave',
+    plain: 'The distance between a note and the next note with the same name, higher or lower. They sound like the same note at a different height.',
+    example: 'The same floor plan on two levels of a building.',
+  },
+  {
+    id: 'semitone',
+    term: 'Semitone',
+    plain: 'The smallest step between notes: one piano key to the very next one. It equals 100 cents.',
+    example: 'One rung on a ladder.',
+  },
+  {
+    id: 'interval',
+    term: 'Interval',
+    plain: 'The distance between two notes. Each distance has its own feel, and a name such as third, fifth or octave.',
+    example: 'The gap between two stepping stones: some are a small hop, some a big stride.',
+  },
+  {
+    id: 'sharp-flat',
+    term: 'Sharp and flat',
+    plain: 'Sharp means slightly too high. Flat means slightly too low.',
+    example: 'Parking a little past the line, or a little short of it.',
+  },
+  {
+    id: 'range',
+    term: 'Vocal range',
+    plain: 'The notes you can sing, from lowest to highest. MusicPal uses only the comfortable part.',
+    example: 'The shelves you can reach without standing on tiptoe.',
+  },
+  {
+    id: 'drone',
+    term: 'Drone',
+    plain: 'One note that keeps sounding, steady, underneath everything else.',
+    example: 'The hum of a fridge.',
+  },
+  {
+    id: 'harmony',
+    term: 'Harmony',
+    plain: 'Two or more different notes sounding at the same time and fitting together.',
+    example: 'Two colours that look good side by side.',
+  },
+  {
+    id: 'chord',
+    term: 'Chord',
+    plain: 'Three or more notes played together.',
+    example: 'A sandwich: separate ingredients, tasted as one thing.',
+  },
+  {
+    id: 'run',
+    term: 'Run',
+    plain: 'Several quick notes sung on one syllable.',
+    example: 'Skipping down a flight of stairs without missing a step.',
+  },
+  {
+    id: 'blind-mode',
+    term: 'Blind mode',
+    plain: 'Practice where your pitch line stays hidden until you finish, so your ears do the work.',
+    example: 'Learning to type without looking at the keys.',
+  },
+  {
+    id: 'beating',
+    term: 'Beating',
+    plain: 'A slow "wah-wah" pulsing you hear when two notes are almost, but not exactly, the same.',
+    example: 'Two car indicators drifting in and out of step.',
+  },
+  {
+    id: 'drift',
+    term: 'Drift',
+    plain: 'Slowly sliding away from the note you started on.',
+    example: 'A boat with no anchor moving a little at a time.',
+  },
+  {
+    id: 'wobble',
+    term: 'Wobble',
+    plain: 'Quick, small shaking around a note.',
+    example: 'A wheel that is slightly loose.',
+  },
+  {
+    id: 'chest-voice',
+    term: 'Chest voice',
+    plain: 'Your lower, fuller sound, the one you usually speak in. You can feel it buzz in your chest.',
+    example: 'First gear on a bike: strong and low.',
+  },
+  {
+    id: 'head-voice',
+    term: 'Head voice',
+    plain: 'Your lighter, higher sound. The buzz feels like it moves up into your head.',
+    example: 'A higher gear: lighter and quicker.',
+  },
+  {
+    id: 'voice-care',
+    term: 'Voice care',
+    plain: 'MusicPal counts minutes of loud or high singing each day and warns you at the limit you set, because your voice is a muscle that needs rest.',
+    example: 'A coach counting how many pitches a player has thrown.',
+  },
 ]
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(GLOSSARY.map((g) => [g.id, g]))

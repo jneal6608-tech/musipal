@@ -58,8 +58,8 @@ export function SettingsPage() {
             <NumberField value={settings.voiceCareMinutes} min={5} max={180} onCommit={(n) => updateSettings({ voiceCareMinutes: n })} />
           </label>
           <p className="muted small-text" style={{ margin: 0 }}>
-            The voice care timer arrives with the {getRoom('voice')?.emoji} Voice room. It will warn you when you reach this
-            limit so you rest your voice.
+            The {getRoom('voice')?.emoji} Voice room counts loud and high singing, and warns you when you reach this limit so you
+            rest your voice.
           </p>
         </div>
       </div>

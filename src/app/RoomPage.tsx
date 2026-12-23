@@ -1,11 +1,24 @@
+import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react'
 import { Link, useParams } from 'react-router'
-import { getRoom } from './rooms'
+import { getRoom, type RoomId } from './rooms'
 
-/** Placeholder for each room until its milestone is built. */
+/** Each room loads only when you open it, which keeps the app quick to start. */
+const ROOM_VIEWS: Partial<Record<RoomId, LazyExoticComponent<ComponentType<{ drillId?: string }>>>> = {
+  voice: lazy(() => import('../rooms/voice/VoiceRoom')),
+}
+
+/** Shows a room, or a placeholder until its milestone is built. */
 export function RoomPage() {
-  const { roomId } = useParams()
+  const { roomId, drillId } = useParams()
   const room = getRoom(roomId)
   if (!room) return <NotFound />
+  const View = ROOM_VIEWS[room.id]
+  if (View)
+    return (
+      <Suspense fallback={<p className="muted">Loading…</p>}>
+        <View key={drillId ?? 'home'} drillId={drillId} />
+      </Suspense>
+    )
 
   return (
     <div>

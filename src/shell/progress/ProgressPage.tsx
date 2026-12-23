@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { getRoom, roomLabel, type RoomId, type RoomTag } from '../../app/rooms'
+import { getRoom, roomLabel, type RoomTag } from '../../app/rooms'
 import { db } from '../../db/db'
 import { Term } from '../lessons/Term'
 import { Why } from '../lessons/Why'
@@ -53,7 +53,7 @@ export function ProgressPage() {
 
       <div className="tree">
         {SKILL_TREE.map((branch) => {
-          const open = branch.rooms.some((r) => isRoomOpen(r))
+          const open = branch.rooms.some((r) => getRoom(r)?.open)
           return (
             <section key={branch.id} className={`branch ${open ? '' : 'locked'}`}>
               <header>
@@ -96,10 +96,4 @@ export function ProgressPage() {
       </Why>
     </div>
   )
-}
-
-/** Rooms become "open" as their milestone ships. None have yet (M1). */
-const OPEN_ROOMS = new Set<RoomId>([])
-function isRoomOpen(id: RoomId): boolean {
-  return OPEN_ROOMS.has(id)
 }

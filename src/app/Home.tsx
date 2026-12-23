@@ -115,7 +115,7 @@ export function Home() {
             <span className="room-emoji">{r.emoji}</span>
             <strong>{r.name}</strong>
             <span className="muted small-text">{r.trains}</span>
-            <span className="pill small-text">Opens in {r.milestone}</span>
+            {!r.open && <span className="pill small-text">Opens in {r.milestone}</span>}
           </Link>
         ))}
       </div>

@@ -78,6 +78,80 @@ export interface LessonDone {
   doneAt: number
 }
 
+/** One range-finder result. Lowest/highest notes the user called comfortable. */
+export interface RangeTest {
+  id?: number
+  at: number
+  low: number
+  high: number
+}
+
+/** Adaptive difficulty per drill (see shell/difficulty.ts). */
+export interface DrillState {
+  id: string
+  level: number
+  attempts: number
+  successes: number
+  best?: number
+  lastAt: number
+}
+
+export interface VoiceCareDay {
+  day: string
+  ms: number
+}
+
+export interface Draft {
+  id?: number
+  title: string
+  text: string
+  createdAt: number
+  updatedAt: number
+  versions: { at: number; text: string }[]
+  bannedWords: string[]
+  /** The user's own rating (1-5). Only the user ever rates a draft. */
+  rating?: number
+  ratedAt?: number
+  rerating?: number
+  reratedAt?: number
+}
+
+/** Notebook drills: feeling scenes, object rule, zoom ladder, rewrite ladder. */
+export interface NotebookEntry {
+  id?: number
+  at: number
+  kind: 'scenes' | 'object' | 'zoom' | 'rewrite'
+  feeling?: string
+  prompt?: string
+  texts: string[]
+  favorite?: number
+}
+
+/** Wordplay work: forge bars, setup/payoff marks, tagged lines, friend tests. */
+export interface WordplayEntry {
+  id?: number
+  at: number
+  kind: 'forge' | 'setup' | 'tagged'
+  text: string
+  type?: string
+  data?: Record<string, unknown>
+  friends?: { at: number; heard: 'one' | 'both' | 'none'; note?: string }[]
+  ownCall?: string
+  ownCallAt?: number
+  recheck?: string
+  recheckAt?: number
+}
+
+/** Spaced comeback: items return right before they'd be forgotten. */
+export interface SpacedItem {
+  id: string
+  group: string
+  label: string
+  box: number
+  due: number
+  lastAt: number
+}
+
 class MusicPalDB extends Dexie {
   blobs!: EntityTable<StoredBlob, 'id'>
   takes!: EntityTable<Take, 'id'>
@@ -85,6 +159,13 @@ class MusicPalDB extends Dexie {
   progress!: EntityTable<ProgressEvent, 'id'>
   kv!: EntityTable<KV, 'key'>
   lessons!: EntityTable<LessonDone, 'id'>
+  rangeTests!: EntityTable<RangeTest, 'id'>
+  drills!: EntityTable<DrillState, 'id'>
+  voiceCare!: EntityTable<VoiceCareDay, 'day'>
+  drafts!: EntityTable<Draft, 'id'>
+  notebook!: EntityTable<NotebookEntry, 'id'>
+  wordplay!: EntityTable<WordplayEntry, 'id'>
+  spaced!: EntityTable<SpacedItem, 'id'>
 
   constructor() {
     super('musicpal')
@@ -95,6 +176,15 @@ class MusicPalDB extends Dexie {
       progress: '++id, at, branch, skill',
       kv: 'key',
       lessons: 'id',
+    })
+    this.version(2).stores({
+      rangeTests: '++id, at',
+      drills: 'id',
+      voiceCare: 'day',
+      drafts: '++id, updatedAt',
+      notebook: '++id, at, kind, feeling',
+      wordplay: '++id, at, kind, type',
+      spaced: 'id, group, due',
     })
   }
 }

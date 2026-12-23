@@ -6,6 +6,8 @@ export interface RoomInfo {
   emoji: string
   trains: string
   milestone: string
+  /** True once the room has been built. */
+  open: boolean
   coming: string[]
 }
 
@@ -16,6 +18,7 @@ export const ROOMS: RoomInfo[] = [
     emoji: '🎤',
     trains: 'Rapping: pocket, flow, rhythm, breath, clarity, rhyme, wordplay',
     milestone: 'M3 (rhythm) and M4 (words)',
+    open: false,
     coming: [
       'Beat player and recording over your BandLab beats',
       'Flow map: every syllable shown on a 16-slot grid',
@@ -30,6 +33,7 @@ export const ROOMS: RoomInfo[] = [
     emoji: '🎶',
     trains: 'Singing: pitch, ear, range, steadiness, runs, harmony',
     milestone: 'M2',
+    open: true,
     coming: [
       'Live pitch detection (note name + how many cents off)',
       'Range finder and range map',
@@ -44,6 +48,7 @@ export const ROOMS: RoomInfo[] = [
     emoji: '🎛️',
     trains: 'Producing (teaching only): ear training, beat puzzles, chords, mixing concepts',
     milestone: 'M6',
+    open: false,
     coming: [
       'Ear gym: frequency, chord quality, BPM, spot the difference',
       'Beat puzzles to rebuild in BandLab',
@@ -57,6 +62,7 @@ export const ROOMS: RoomInfo[] = [
     emoji: '📓',
     trains: 'Songwriting: feeling-to-scene drills, crutch words, editing instincts',
     milestone: 'M5',
+    open: false,
     coming: [
       'Draft editor, saved on this device',
       'Crutch-word tracker',
@@ -70,6 +76,7 @@ export const ROOMS: RoomInfo[] = [
     emoji: '🧠',
     trains: 'Daily sessions, auto difficulty, spaced comeback, explanations',
     milestone: 'M7',
+    open: false,
     coming: [
       'Daily 20–30 minute session builder',
       'Drills that adjust to keep you at about 80% success',

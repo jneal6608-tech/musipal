@@ -23,6 +23,8 @@ interface LessonProps {
   /** Text on the final button, e.g. "Try it". */
   tryLabel?: string
   onTry?: () => void
+  /** Show only the title bar until opened (used in lesson lists). */
+  startClosed?: boolean
 }
 
 /**
@@ -30,14 +32,14 @@ interface LessonProps {
  * examples, then "Try it". Once finished it folds down so it stays out of
  * the way, and can be opened again any time.
  */
-export function Lesson({ id, title, steps, tryLabel = 'Try it', onTry }: LessonProps) {
+export function Lesson({ id, title, steps, tryLabel = 'Try it', onTry, startClosed = false }: LessonProps) {
   // undefined = still loading, null = not finished yet
   const done = useLiveQuery(async () => (await db.lessons.get(id)) ?? null, [id])
   const [open, setOpen] = useState<boolean | null>(null)
   const [i, setI] = useState(0)
 
   // Open by default until the lesson has been finished once.
-  const isOpen = open ?? done === null
+  const isOpen = open ?? (done === null && !startClosed)
   if (done === undefined) return null
   const step = steps[i]
   const last = i === steps.length - 1
@@ -107,7 +109,7 @@ export function Lesson({ id, title, steps, tryLabel = 'Try it', onTry }: LessonP
             Next
           </button>
         )}
-        {done && (
+        {(done || startClosed) && (
           <button type="button" className="small" style={{ marginLeft: 'auto' }} onClick={() => setOpen(false)}>
             Close
           </button>

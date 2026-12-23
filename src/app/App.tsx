@@ -16,6 +16,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="room/:roomId" element={<RoomPage />} />
+        <Route path="room/:roomId/:drillId" element={<RoomPage />} />
         <Route path="vault" element={<VaultPage />} />
         <Route path="takes" element={<TakesPage />} />
         <Route path="progress" element={<ProgressPage />} />
