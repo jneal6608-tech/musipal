@@ -265,6 +265,54 @@ export const GLOSSARY: GlossaryEntry[] = [
     plain: 'MusicPal counts minutes of loud or high singing each day and warns you at the limit you set, because your voice is a muscle that needs rest.',
     example: 'A coach counting how many pitches a player has thrown.',
   },
+  {
+    id: 'syllable',
+    term: 'Syllable',
+    plain: 'One pulse of a word: a single push of the voice.',
+    example: 'Clap while you say "banana". Three claps, three syllables.',
+  },
+  {
+    id: 'ghost-take',
+    term: 'Ghost take',
+    plain: 'An earlier recording shown faintly on the flow map while you record a new one, so you can chase it.',
+    example: 'A racing game that shows your own best lap as a see-through car.',
+  },
+  {
+    id: 'spread',
+    term: 'Spread',
+    plain: 'How far your syllables scatter around your usual spot, in milliseconds. Smaller means more even timing.',
+    example: 'Darts bunched together have a small spread, even if they are not on the bullseye.',
+  },
+  {
+    id: 'triplet',
+    term: 'Triplet',
+    plain: 'Three even syllables in the space of one beat.',
+    example: 'Cutting each slice of cake into three instead of two or four.',
+  },
+  {
+    id: 'off-beat',
+    term: 'Off-beat',
+    plain: 'The space halfway between two beats: the "and" when you count "1 and 2 and".',
+    example: 'When you nod your head down on the beat, the off-beat is when your head comes back up.',
+  },
+  {
+    id: 'half-time',
+    term: 'Half-time',
+    plain: 'A rhythm that feels half as fast while the tempo stays the same.',
+    example: 'Taking the stairs one step for every two your friend takes, and arriving together.',
+  },
+  {
+    id: 'syncopation',
+    term: 'Syncopation',
+    plain: 'Putting weight on places in the rhythm where the ear does not expect it.',
+    example: 'A knock-knock pattern that skips the knock you were waiting for.',
+  },
+  {
+    id: 'grid',
+    term: 'Grid',
+    plain: 'The even slots a bar is split into, so rhythms can be drawn and measured.',
+    example: 'The squares on graph paper.',
+  },
 ]
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(GLOSSARY.map((g) => [g.id, g]))

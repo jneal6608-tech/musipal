@@ -18,7 +18,7 @@ export const ROOMS: RoomInfo[] = [
     emoji: '🎤',
     trains: 'Rapping: pocket, flow, rhythm, breath, clarity, rhyme, wordplay',
     milestone: 'M3 (rhythm) and M4 (words)',
-    open: false,
+    open: true,
     coming: [
       'Beat player and recording over your BandLab beats',
       'Flow map: every syllable shown on a 16-slot grid',

@@ -112,7 +112,7 @@ function QuickRecord() {
     <div className="card">
       <h3>Quick record</h3>
       <p className="muted small-text">
-        Drills will record takes automatically once the rooms are built. Until then you can record anything here.
+        Record anything here. Drills in the rooms have their own “Save take” button.
       </p>
       <RecordControl
         keepLabel="Save take"

@@ -152,6 +152,17 @@ export interface SpacedItem {
   lastAt: number
 }
 
+/** A beat the user loaded (e.g. a BandLab export) to rap or practise over. */
+export interface UserBeat {
+  id?: number
+  at: number
+  name: string
+  audioId: number
+  bpm: number
+  /** Where bar 1, beat 1 falls in the file, in seconds. */
+  downbeat: number
+}
+
 class MusicPalDB extends Dexie {
   blobs!: EntityTable<StoredBlob, 'id'>
   takes!: EntityTable<Take, 'id'>
@@ -166,6 +177,7 @@ class MusicPalDB extends Dexie {
   notebook!: EntityTable<NotebookEntry, 'id'>
   wordplay!: EntityTable<WordplayEntry, 'id'>
   spaced!: EntityTable<SpacedItem, 'id'>
+  beats!: EntityTable<UserBeat, 'id'>
 
   constructor() {
     super('musicpal')
@@ -185,6 +197,7 @@ class MusicPalDB extends Dexie {
       notebook: '++id, at, kind, feeling',
       wordplay: '++id, at, kind, type',
       spaced: 'id, group, due',
+      beats: '++id, at',
     })
   }
 }

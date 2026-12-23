@@ -33,18 +33,18 @@ Build in order. Each milestone should leave the app usable. Check items off as t
 - [x] Lessons + examples for each drill
 
 ## M3 — Booth: rhythm (see docs/rooms/booth.md)
-- [ ] Metronome + beat player (load a BandLab export or built-in click/drum loop)
-- [ ] Record over beat; syllable onset detection
-- [ ] Flow map (16-slot grid per bar)
-- [ ] Lenses: pocket, rhythm, delivery, breath (all toggles)
-- [ ] Vanishing metronome
-- [ ] Ghost takes
-- [ ] Tempo ladder
-- [ ] Flow-fill drills
-- [ ] Flow transplant
-- [ ] Switch-up trainer
-- [ ] Flow transcription (tap by ear)
-- [ ] Two-voice meter
+- [x] Metronome + beat player (load a BandLab export or built-in click/drum loop)
+- [x] Record over beat; syllable onset detection
+- [x] Flow map (16-slot grid per bar)
+- [x] Lenses: pocket, rhythm, delivery, breath (all toggles)
+- [x] Vanishing metronome
+- [x] Ghost takes
+- [x] Tempo ladder
+- [x] Flow-fill drills
+- [x] Flow transplant
+- [x] Switch-up trainer
+- [x] Flow transcription (tap by ear)
+- [x] Two-voice meter
 
 ## M4 — Booth: words
 - [ ] Transcription of takes (word timings)

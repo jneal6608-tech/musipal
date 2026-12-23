@@ -10,12 +10,15 @@ export function NumberField({
   max,
   onCommit,
   width = '6rem',
+  decimals = false,
 }: {
   value: number
   min: number
   max: number
   onCommit: (n: number) => void
   width?: string
+  /** Allow one decimal place (whole numbers otherwise). */
+  decimals?: boolean
 }) {
   const [draft, setDraft] = useState(String(value))
   useEffect(() => {
@@ -28,7 +31,8 @@ export function NumberField({
       setDraft(String(value))
       return
     }
-    const clamped = Math.round(Math.max(min, Math.min(max, n)))
+    const k = decimals ? 10 : 1
+    const clamped = Math.round(Math.max(min, Math.min(max, n)) * k) / k
     setDraft(String(clamped))
     if (clamped !== value) onCommit(clamped)
   }
@@ -36,6 +40,7 @@ export function NumberField({
   return (
     <input
       type="number"
+      step={decimals ? 0.1 : 1}
       min={min}
       max={max}
       value={draft}
