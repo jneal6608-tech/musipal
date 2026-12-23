@@ -6,6 +6,7 @@ import { getRoom, type RoomId } from './rooms'
 const ROOM_VIEWS: Partial<Record<RoomId, LazyExoticComponent<ComponentType<{ drillId?: string }>>>> = {
   booth: lazy(() => import('../rooms/booth/BoothRoom')),
   notebook: lazy(() => import('../rooms/notebook/NotebookRoom')),
+  studio: lazy(() => import('../rooms/studio/StudioRoom')),
   voice: lazy(() => import('../rooms/voice/VoiceRoom')),
 }
 

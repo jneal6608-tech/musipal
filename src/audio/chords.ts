@@ -62,3 +62,24 @@ export const chordMidis = (c: Chord, base = 48): number[] => {
 
 export const stepRole = (step: number): string =>
   ({ 0: 'root (home)', 2: '2nd', 3: 'minor 3rd (the sad note)', 4: 'major 3rd (the bright note)', 5: '4th', 6: 'flat 5th (tense)', 7: '5th (strong)', 8: 'raised 5th', 9: '6th', 10: '7th (leans forward)', 11: 'major 7th (dreamy)' })[step] ?? ''
+
+const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11]
+const MINOR_SCALE = [0, 2, 3, 5, 7, 8, 10]
+const ROLES_MAJOR = ['Home. Everything feels settled here.', 'A gentle step away from home that likes to keep moving.', 'Soft and in between: close to home, but wistful.', 'Lifts away from home, open and hopeful.', 'Tension. It strongly wants to fall back home.', 'The sad cousin of home. It shares two of its three notes.', 'Unstable. It leans hard towards home.']
+const ROLES_MINOR = ['Home. Dark, but settled.', 'Tense and unstable, asking to move.', 'A bright window: the major chord that shares most of home’s notes.', 'Darker and deeper, a sigh away from home.', 'A soft pull back towards home.', 'Wide and dramatic. It often feels like a big reveal.', 'Restless, a step below home and leaning towards it.']
+
+/** What a chord does inside a key: its job if it belongs, or why it stands out if it doesn't. */
+export function chordInKey(ch: Chord, key: number, minor: boolean): { inKey: boolean; text: string } {
+  const scale = minor ? MINOR_SCALE : MAJOR_SCALE
+  const at = pitchClass(ch.root - key)
+  const outside = ch.quality.steps.map((s) => pitchClass(at + s)).filter((n) => !scale.includes(n))
+  const degree = scale.indexOf(at)
+  if (!outside.length && degree >= 0) return { inKey: true, text: (minor ? ROLES_MINOR : ROLES_MAJOR)[degree] }
+  const other = minor ? MAJOR_SCALE : MINOR_SCALE
+  const borrowed = ch.quality.steps.every((s) => other.includes(pitchClass(at + s)))
+  if (minor && at === 7 && ch.quality.steps[1] === 4) return { inKey: false, text: 'A very common visitor: raising one note makes the pull back home much stronger than usual.' }
+  return {
+    inKey: false,
+    text: `${borrowed ? `Borrowed from ${minor ? 'the major' : 'the minor'} version of this key.` : 'From outside this key.'} It surprises the ear because ${outside.map((n) => className(key + n)).join(' and ')} ${outside.length > 1 ? 'don’t' : 'doesn’t'} normally appear here.`,
+  }
+}

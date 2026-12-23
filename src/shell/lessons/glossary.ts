@@ -373,6 +373,90 @@ export const GLOSSARY: GlossaryEntry[] = [
     plain: 'Words that make you see, hear, smell, taste or feel something.',
     example: '"Burnt toast" puts a smell in the room. "Bad breakfast" does not.',
   },
+  {
+    id: 'hertz',
+    term: 'Hertz (Hz)',
+    plain: 'How many times a sound wave shakes each second. Few = low sound, many = high sound.',
+    example: 'A big slow swing next to a buzzing bee: both move back and forth, one much faster.',
+  },
+  {
+    id: 'eq',
+    term: 'EQ (equaliser)',
+    plain: 'A tool that turns one part of a sound up or down, such as only the bass.',
+    example: 'A row of taps, each controlling one pipe.',
+  },
+  {
+    id: 'reverb',
+    term: 'Reverb',
+    plain: 'The leftover sound bouncing around a space after the first sound stops.',
+    example: 'Singing in a tiled bathroom compared with a room full of coats.',
+  },
+  {
+    id: 'kick',
+    term: 'Kick',
+    plain: 'The low, thumping drum.',
+    example: 'A heavy book dropped on carpet.',
+  },
+  {
+    id: 'snare',
+    term: 'Snare',
+    plain: 'The sharp, cracking drum that usually answers the kick.',
+    example: 'A ruler slapped on a desk.',
+  },
+  {
+    id: 'hihat',
+    term: 'Hi-hat',
+    plain: 'The short, bright tick that keeps things moving.',
+    example: 'A clock with a very crisp tick.',
+  },
+  {
+    id: 'swing',
+    term: 'Swing',
+    plain: 'Every second small hit comes slightly late, so the rhythm bounces.',
+    example: 'Skipping instead of walking.',
+  },
+  {
+    id: 'hat-roll',
+    term: 'Hi-hat roll',
+    plain: 'A burst of very quick hi-hat hits.',
+    example: 'A stick dragged along a fence.',
+  },
+  {
+    id: 'key-music',
+    term: 'Key',
+    plain: 'The family of notes a piece mostly uses, named after the note that feels like home.',
+    example: 'A colour scheme for a room: you can break it, but people notice.',
+  },
+  {
+    id: 'inversion',
+    term: 'Inversion',
+    plain: 'The same chord with a different note at the bottom.',
+    example: 'The same three books, stacked in another order.',
+  },
+  {
+    id: 'mix',
+    term: 'Mixing',
+    plain: 'Balancing the volume, position and tone of every sound so they work together.',
+    example: 'Seasoning a soup until no single ingredient takes over.',
+  },
+  {
+    id: 'clipping',
+    term: 'Clipping',
+    plain: 'When a sound is too loud for the file, so its peaks get chopped flat.',
+    example: 'A photo so overexposed that the sky is plain white.',
+  },
+  {
+    id: 'lufs',
+    term: 'LUFS',
+    plain: 'A measure of how loud something sounds on average. Closer to 0 is louder.',
+    example: 'Average speed for a whole trip, rather than your top speed.',
+  },
+  {
+    id: 'mud',
+    term: 'Mud',
+    plain: 'Too many sounds sharing the low-middle range, so they blur together.',
+    example: 'Mixing every paint colour and always getting brown.',
+  },
 ]
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(GLOSSARY.map((g) => [g.id, g]))

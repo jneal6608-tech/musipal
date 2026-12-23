@@ -48,7 +48,7 @@ export const ROOMS: RoomInfo[] = [
     emoji: '🎛️',
     trains: 'Producing (teaching only): ear training, beat puzzles, chords, mixing concepts',
     milestone: 'M6',
-    open: false,
+    open: true,
     coming: [
       'Ear gym: frequency, chord quality, BPM, spot the difference',
       'Beat puzzles to rebuild in BandLab',

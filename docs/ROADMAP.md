@@ -70,13 +70,13 @@ Build in order. Each milestone should leave the app usable. Check items off as t
 - [x] Re-read a week later (self-rating only)
 
 ## M6 — Studio (see docs/rooms/studio.md)
-- [ ] Ear gym: frequency, chord quality, BPM, spot-the-difference
-- [ ] Beat puzzles (generate → rebuild in BandLab → reveal → compare)
-- [ ] Chord feelings lab (on-screen keys + optional MIDI keyboard)
-- [ ] Mix doctor (objective analysis of uploaded beats + lessons)
-- [ ] Finish timer
-- [ ] Feeling prompts
-- [ ] Lessons + before/after audio examples
+- [x] Ear gym: frequency, chord quality, BPM, spot-the-difference
+- [x] Beat puzzles (generate → rebuild in BandLab → reveal → compare)
+- [x] Chord feelings lab (on-screen keys + optional MIDI keyboard)
+- [x] Mix doctor (objective analysis of uploaded beats + lessons)
+- [x] Finish timer
+- [x] Feeling prompts
+- [x] Lessons + before/after audio examples
 
 ## M7 — Coach + full progression (see docs/rooms/coach.md)
 - [ ] Daily session builder

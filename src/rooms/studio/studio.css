@@ -1,0 +1,143 @@
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.6rem;
+  margin: 0.75rem 0;
+}
+
+.choices .right {
+  background: #1f4a3b;
+  border-color: var(--good);
+  opacity: 1;
+}
+
+.choices .wrong {
+  background: #4a2a2a;
+  border-color: #ff8a8a;
+  opacity: 1;
+}
+
+.drum-grid {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.drum-row {
+  display: grid;
+  grid-template-columns: 11.5rem 1fr;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 4px;
+}
+
+.step {
+  min-width: 0;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.step.beat {
+  border-color: #6f60a3;
+}
+
+.step.on {
+  background: var(--accent);
+}
+
+.step:disabled {
+  opacity: 1;
+}
+
+.step.real {
+  outline: 2px solid var(--good);
+  outline-offset: 1px;
+}
+
+.stats-row strong {
+  font-size: 1.5rem;
+  color: var(--accent);
+}
+
+.stats-row > span {
+  margin-right: 1.5rem;
+}
+
+.bands {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+  margin: 0.6rem 0;
+}
+
+.band {
+  display: grid;
+  grid-template-rows: 110px auto;
+  align-items: end;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.2rem;
+}
+
+.band.on {
+  border-color: var(--accent-2);
+}
+
+.band-bar {
+  width: 60%;
+  border-radius: 5px 5px 0 0;
+  background: var(--accent);
+}
+
+.band.on .band-bar {
+  background: var(--accent-2);
+}
+
+.heat {
+  display: grid;
+  gap: 3px;
+  align-items: center;
+}
+
+.heat button {
+  min-width: 0;
+  min-height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.finding {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.finding p {
+  margin: 0.25rem 0;
+}
+
+.timer {
+  font-size: 4.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  margin: 0.5rem 0;
+}
+
+@media (max-width: 700px) {
+  .drum-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card table {
+  border-spacing: 0.9rem 0.25rem;
+  margin-left: -0.9rem;
+}
