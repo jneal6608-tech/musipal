@@ -22,7 +22,7 @@ Every feature uses at least one of these:
 |---|---|
 | 🎤 Booth | Rapping: pocket, flow, rhythm, breath, clarity, rhyme, wordplay |
 | 🎶 Voice | Singing: pitch, ear, range, steadiness, runs, harmony |
-| 🎛️ Studio | Producing (teaching only): ear training, beat puzzles, chords, mixing concepts |
+| 🎛️ Studio | Producing: the Production lab for making beats, ear training, beat puzzles, chords, mixing concepts |
 | 📓 Notebook | Songwriting: feeling-to-scene drills, crutch words, editing instincts |
 | 🧠 Coach | Daily sessions, auto difficulty, spaced comeback, explanations |
 

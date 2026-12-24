@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { RoomTag } from '../app/rooms'
+import type { Project } from '../rooms/studio/lab/project'
 
 /**
  * Everything MusicPal saves lives in this database, inside Chrome on this
@@ -178,6 +179,7 @@ class MusicPalDB extends Dexie {
   wordplay!: EntityTable<WordplayEntry, 'id'>
   spaced!: EntityTable<SpacedItem, 'id'>
   beats!: EntityTable<UserBeat, 'id'>
+  projects!: EntityTable<Project, 'id'>
 
   constructor() {
     super('musicpal')
@@ -199,6 +201,8 @@ class MusicPalDB extends Dexie {
       spaced: 'id, group, due',
       beats: '++id, at',
     })
+    // Production lab projects.
+    this.version(3).stores({ projects: '++id, updatedAt' })
   }
 }
 

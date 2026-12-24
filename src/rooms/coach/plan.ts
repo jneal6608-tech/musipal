@@ -58,6 +58,7 @@ const CREATE: (DrillRef & { how: string })[] = [
   { room: 'notebook', id: 'drafts', name: 'Drafts', how: 'Open a draft and add to it. One line counts.' },
   { room: 'notebook', id: 'scenes', name: 'One feeling, five scenes', how: 'Pick a feeling and write scenes that carry it.' },
   { room: 'notebook', id: 'object', name: 'The object rule', how: 'One feeling, one object.' },
+  { room: 'studio', id: 'lab', name: 'Production lab', how: 'Open a beat and add one layer, or start a new one.' },
   { room: 'studio', id: 'prompts', name: 'Feeling prompts', how: 'Make a loop that sounds like the prompt.' },
   { room: 'voice', id: 'chords', name: 'Sing over your chords', how: 'Improvise your own melody. Record it if you like it.' },
 ]

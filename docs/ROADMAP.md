@@ -87,3 +87,13 @@ Build in order. Each milestone should leave the app usable. Check items off as t
 - [x] Boss challenges
 - [x] Then vs now monthly comparison
 - [ ] Optional: serverless API mode for the Coach (key stays server-side)
+
+## Production lab (see docs/rooms/studio.md)
+- [x] Drum step grid with built-in kit, loudness, rolls, swing
+- [x] Note editor with 808, keys, pad, pluck
+- [x] The user's own sounds: trim, pitch, tempo match
+- [x] Play in with computer keys or a MIDI keyboard
+- [x] Patterns arranged into a song
+- [x] Mixer: volume, pan, EQ, reverb, mute/solo, limiter
+- [x] Autosave, undo/redo, several projects
+- [x] WAV export, to the Booth, to the vault

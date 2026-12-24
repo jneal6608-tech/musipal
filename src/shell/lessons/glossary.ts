@@ -469,6 +469,30 @@ export const GLOSSARY: GlossaryEntry[] = [
     plain: 'The drill makes itself harder when you succeed and easier when you miss.',
     example: 'A treadmill that speeds up only when you are keeping up.',
   },
+  {
+    id: 'pattern',
+    term: 'Pattern',
+    plain: 'A short loop of one, two or four bars that you can repeat.',
+    example: 'One tile of a mosaic floor.',
+  },
+  {
+    id: 'piano-roll',
+    term: 'Note editor (piano roll)',
+    plain: 'A grid where up means higher notes and right means later.',
+    example: 'The paper roll in an old self-playing piano, with a hole for every note.',
+  },
+  {
+    id: 'pan',
+    term: 'Pan',
+    plain: 'Placing a sound to the left, the right or the middle.',
+    example: 'Choosing which chair someone sits in at a round table.',
+  },
+  {
+    id: 'limiter',
+    term: 'Limiter',
+    plain: 'Catches the loudest peaks so they do not hit the ceiling and distort.',
+    example: 'A door stop: the door swings freely and is only caught just before it hits the wall.',
+  },
 ]
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(GLOSSARY.map((g) => [g.id, g]))

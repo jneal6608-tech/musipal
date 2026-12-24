@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { playDrum } from '../../audio/drums'
 import { getAudioContext } from '../../audio/engine'
 import { db } from '../../db/db'
@@ -154,7 +155,7 @@ export function FinishTimer() {
                 </button>
               )}
             </div>
-            {running && <p className="small-text muted">Go and make it. The timer keeps running even if you close this page.</p>}
+            {running && <p className="small-text muted">Make it in the <Link to="/room/studio/lab">Production lab</Link> or in BandLab. The timer keeps running even if you close this page.</p>}
           </>
         )}
         {past.length > 0 && <p className="small-text muted">Loops finished inside the time so far: {past.filter((x) => x.met).length}</p>}
@@ -216,7 +217,7 @@ export function FeelingPrompts() {
       {p && (
         <div className="card">
           <h3>Made something?</h3>
-          <p className="small-text">Export it and keep it with its feeling, so you can find it when a song needs it.</p>
+          <p className="small-text">Make it in the <Link to="/room/studio/lab">Production lab</Link> (its Export tab can save straight to your vault) or in BandLab. Keep it with its feeling, so you can find it when a song needs it.</p>
           <KeepLoop key={p[0]} source={`Prompt: ${p[0]}`} feelings={[p[1]]} />
         </div>
       )}

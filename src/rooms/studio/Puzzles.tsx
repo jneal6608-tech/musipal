@@ -50,7 +50,7 @@ export function BeatPuzzles() {
     <DrillPage
       room="studio"
       title="🧩 Beat puzzles"
-      intro="A mystery loop with hidden settings. Work it out by ear, rebuild it in BandLab, then reveal the answer."
+      intro="A mystery loop with hidden settings. Work it out by ear, rebuild it in the Production lab or BandLab, then reveal the answer."
       lesson={{
         id: 'studio.puzzle',
         title: 'How to take a beat apart',
@@ -89,8 +89,8 @@ export function BeatPuzzles() {
       {row && <Board s={row} put={put} play={play} playing={p.playing} stop={p.stop} />}
       {row?.done && (
         <div className="card">
-          <h3>Compare with your BandLab version</h3>
-          <p className="small-text">Optional. Export your rebuild from BandLab and listen to the two back to back.</p>
+          <h3>Compare with your version</h3>
+          <p className="small-text">Optional. Export your rebuild and listen to the two back to back.</p>
           <input
             type="file"
             accept="audio/*"
@@ -268,7 +268,7 @@ function Board({ s, put, play, playing, stop }: { s: Saved; put: (s: Saved) => v
           >
             Reveal the answer
           </button>
-          <span className="muted small-text">Try building it in BandLab first. This puzzle stays here until you're back.</span>
+          <span className="muted small-text">Try building it in the Production lab or BandLab first. This puzzle stays here until you're back.</span>
         </div>
       ) : (
         <>

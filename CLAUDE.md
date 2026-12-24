@@ -29,7 +29,8 @@ Analysis lenses default to OFF unless a spec says otherwise. The user turns on w
 - Runs in Chrome on an Asus Chromebook CX15. Assume modest CPU/RAM; keep audio processing efficient.
 - Web app, browser-only for everything except the Coach's AI calls.
 - User records with wired headphones; latency calibration is required before any timing measurement.
-- The user makes beats in BandLab; the app does not replace BandLab.
+- The user makes beats in the built-in Production lab (`src/rooms/studio/lab/`) or in BandLab. BandLab exports must keep working everywhere a beat can be loaded.
+- The lab is an instrument, not a producer (Rule #1): it ships with sounds only. Projects start empty. No preset patterns, no suggested notes, no "generate" button.
 
 ## Stack (confirmed in M0)
 - Vite + React + TypeScript.
