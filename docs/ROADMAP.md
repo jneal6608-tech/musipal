@@ -97,3 +97,19 @@ Build in order. Each milestone should leave the app usable. Check items off as t
 - [x] Mixer: volume, pan, EQ, reverb, mute/solo, limiter
 - [x] Autosave, undo/redo, several projects
 - [x] WAV export, to the Booth, to the vault
+
+## Full studio (see docs/STUDIO_PLAN.md)
+### 1. Safety first
+- [x] Production lab merged into `main`
+- [ ] Live site confirmed working
+- [x] Project files: save a project with its sounds, open it on any computer
+- [x] Back up and restore everything, with the date of the last backup
+- [x] Older projects open without changes
+### Later milestones
+- [ ] 2. Vocal tracks
+- [ ] 3. Takes
+- [ ] 4. Effects
+- [ ] 5. Separate exports
+- [ ] 6. Changes over time
+- [ ] 7. Synth
+- [ ] 8. Chop
