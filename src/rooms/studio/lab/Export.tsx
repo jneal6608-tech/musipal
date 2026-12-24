@@ -2,11 +2,14 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { audioBufferToWav } from '../../../audio/wav'
 import { db, requestPersistentStorage } from '../../../db/db'
+import { safeName } from '../../../files/pack'
 import { downloadBlob, formatBytes } from '../../../shell/recorder/takes'
 import { BlobAudio } from '../../../shell/recorder/BlobAudio'
+import { Term } from '../../../shell/lessons/Term'
 import { FeelingTags } from '../../../shell/vault/FeelingTags'
 import { addVaultItem } from '../../../shell/vault/vault'
 import { renderProject } from './engine'
+import { SaveFile } from './SaveFile'
 import { isEmpty, secondsOf, timeline, type Pattern, type Project } from './project'
 
 /** Turn the beat into a WAV file: download it, rap over it, or keep it. */
@@ -55,7 +58,7 @@ export function ExportPanel({ project, pattern }: { project: Project; pattern: P
           <BlobAudio blob={out.blob} />
           {out.of !== project && <p className="small-text warn">You've changed the beat since this export. Export again to include that.</p>}
           <div className="row" style={{ marginTop: '0.6rem' }}>
-            <button type="button" onClick={() => downloadBlob(out.blob, `${out.name.replace(/[^\p{L}\p{N}() _-]+/gu, '')}.wav`)}>
+            <button type="button" onClick={() => downloadBlob(out.blob, `${safeName(out.name, 'beat')}.wav`)}>
               Download WAV ({formatBytes(out.blob.size)})
             </button>
             <button
@@ -91,6 +94,14 @@ export function ExportPanel({ project, pattern }: { project: Project; pattern: P
           </div>
         </div>
       )}
+      <div className="lens-block" style={{ marginTop: '1.25rem' }}>
+        <h3>Save the project itself</h3>
+        <p className="small-text">
+          A WAV is the finished sound. A <Term id="project-file">project file</Term> holds every track, note and sound, so you can keep working on it here or on another
+          computer. Open it again from the list of beats.
+        </p>
+        <SaveFile project={project} />
+      </div>
     </>
   )
 }

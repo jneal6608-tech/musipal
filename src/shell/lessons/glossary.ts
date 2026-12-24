@@ -493,6 +493,18 @@ export const GLOSSARY: GlossaryEntry[] = [
     plain: 'Catches the loudest peaks so they do not hit the ceiling and distort.',
     example: 'A door stop: the door swings freely and is only caught just before it hits the wall.',
   },
+  {
+    id: 'project-file',
+    term: 'Project file',
+    plain: 'One file that holds a whole beat you can still change: its tracks, notes, settings and sounds.',
+    example: 'A recipe card with the ingredients taped on, not just a photo of the cake.',
+  },
+  {
+    id: 'backup',
+    term: 'Backup',
+    plain: 'A second copy of your work, kept somewhere else in case the first is lost.',
+    example: 'A photocopy of your passport kept at a friend\u2019s house.',
+  },
 ]
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(GLOSSARY.map((g) => [g.id, g]))

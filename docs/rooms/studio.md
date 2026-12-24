@@ -35,3 +35,9 @@ A beat maker inside MusicPal. It is an instrument: it has sounds, and the user p
 - Mix: volume, pan, 3-band EQ and reverb per track, mute/solo, limiter on the whole beat.
 - Export: WAV download, straight into the Booth (tempo already known), or the Keeper vault.
 - Projects save automatically on the device, with undo and redo.
+- Project files (`.musicpal`) hold a project and all its sounds. Opening one always makes a new project, never replaces one.
+
+### For the builder: saved data
+- New project fields must be optional and get their neutral value in `upgrade()` (`lab/project.ts`), so older projects and files keep opening.
+- Any new place a project refers to a sound must be added to `audioOf()` and `mapAudio()`, or project files will leave that sound out.
+- Full backups (`src/files/backup.ts`) cover every database table automatically. Facts about the computer itself go in its `DEVICE` list, so they don't travel.

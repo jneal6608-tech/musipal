@@ -203,3 +203,48 @@ export function audible(p: Project, t: Track, muted: string[] = []): boolean {
 }
 
 export const isEmpty = (p: Project): boolean => p.patterns.every((x) => Object.values(x.clips).every((c) => !c.hits.length && !c.notes.length))
+
+/** Every sound the project plays. */
+export const audioOf = (p: Project): number[] => [...new Set(p.tracks.flatMap((t) => (t.sample ? [t.sample.audioId] : [])))]
+/** Point the project at the same sounds under new numbers. */
+export const mapAudio = (p: Project, f: (id: number) => number): Project => ({
+  ...p,
+  tracks: p.tracks.map((t) => (t.sample ? { ...t, sample: { ...t.sample, audioId: f(t.sample.audioId) } } : t)),
+  audio: p.audio.map(f),
+})
+
+/**
+ * Fill in anything a project from an older MusicPal doesn't have yet. New fields get
+ * their neutral value here, so an old project looks and sounds the way it was left.
+ */
+export function upgrade(p: Project): Project {
+  const { tracks: _t, patterns: _p, song: _s, ...rest } = newProject(p.name, p.bpm)
+  return {
+    ...rest,
+    ...p,
+    tracks: p.tracks.map((t) => ({ ...newTrack(t.kind, t.name), ...t })),
+    song: p.song.map((b) => ({ ...b, muted: b.muted ?? [] })),
+  }
+}
+
+const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
+const num = (x: unknown, min: number, max: number): x is number => typeof x === 'number' && x >= min && x <= max
+const all = (x: unknown, ok: (o: Record<string, unknown>) => boolean): boolean => Array.isArray(x) && x.every((y) => isObject(y) && ok(y))
+
+/** Check a project that came from a file. Returns null if it could not have been made by the lab. */
+export function readProject(x: unknown): Project | null {
+  const clip = (c: unknown) =>
+    isObject(c) && all(c.hits, (h) => num(h.s, 0, 1024) && num(h.v, 0, 1) && (h.r === undefined || num(h.r, 1, 16))) && all(c.notes, (n) => num(n.s, 0, 1024) && num(n.l, 0, 1024) && num(n.m, 0, 127) && num(n.v, 0, 1))
+  const ok =
+    isObject(x) &&
+    typeof x.name === 'string' &&
+    num(x.bpm, 20, 400) &&
+    all(x.tracks, (t) => typeof t.id === 'string' && typeof t.name === 'string' && ['drums', 'notes', 'sample'].includes(t.kind as string) && (t.kind !== 'sample' || (isObject(t.sample) && num(t.sample.audioId, 1, Infinity)))) &&
+    all(x.patterns, (p) => typeof p.id === 'string' && typeof p.name === 'string' && num(p.bars, 1, 64) && isObject(p.clips) && Object.values(p.clips).every(clip)) &&
+    (x.patterns as unknown[]).length > 0 &&
+    all(x.song, (b) => typeof b.id === 'string' && typeof b.pattern === 'string' && num(b.times, 1, 256)) &&
+    Array.isArray(x.audio)
+  if (!ok) return null
+  const { id: _id, ...p } = x as unknown as Project
+  return upgrade(p)
+}

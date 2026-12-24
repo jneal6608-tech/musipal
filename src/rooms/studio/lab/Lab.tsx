@@ -11,9 +11,11 @@ import { NumberField } from '../../../ui/NumberField'
 import { useMidi } from '../ChordLab'
 import { LabPlayer } from './engine'
 import { ExportPanel } from './Export'
+import { openProjectFile } from './file'
 import { PianoRoll, StepGrid } from './Grid'
 import { KitPanel, MixPanel, MuteSolo } from './Mix'
-import { addPattern, clipOf, DRUMS, editClip, editPattern, editTrack, newProject, newTrack, removePattern, removeTrack, secondsOf, slotsOf, timeline, type Project } from './project'
+import { addPattern, clipOf, DRUMS, editClip, editPattern, editTrack, newProject, newTrack, removePattern, removeTrack, secondsOf, slotsOf, timeline, upgrade, type Project } from './project'
+import { SaveFile } from './SaveFile'
 import { SampleBox, SamplePicker } from './SampleBox'
 import { SongPanel } from './Song'
 import { deleteProject, useProject } from './store'
@@ -54,6 +56,15 @@ const LESSON: DrillLesson = {
       heading: 'Nothing here is made for you',
       body: <p>The lab is like a piano: it has sounds, and it never plays on its own. Every project starts empty. What goes in is yours.</p>,
     },
+    {
+      heading: 'Keep a spare',
+      body: (
+        <p>
+          Beats save by themselves, but only inside Chrome on this computer. That's like having one house key. A <Term id="project-file">project file</Term> is the spare you
+          leave with a neighbour: save one from the Export tab, and keep it somewhere else.
+        </p>
+      ),
+    },
   ],
 }
 
@@ -71,6 +82,7 @@ export function Lab() {
 function Projects({ open }: { open: (id: number) => void }) {
   const list = useLiveQuery(() => db.projects.orderBy('updatedAt').reverse().toArray(), [])
   const [name, setName] = useState('')
+  const [file, setFile] = useState<{ busy?: boolean; bad?: string }>({})
   if (!list) return null
   const create = async (p: Project) => {
     const id = (await db.projects.add(p)) as number
@@ -90,6 +102,27 @@ function Projects({ open }: { open: (id: number) => void }) {
         <button type="submit" className="primary">
           + New beat
         </button>
+        <label className="small-text">
+          Or open a <Term id="project-file">project file</Term>{' '}
+          <input
+            type="file"
+            accept=".musicpal"
+            disabled={file.busy}
+            onChange={async (e) => {
+              const f = e.target.files?.[0]
+              e.target.value = ''
+              if (!f) return
+              setFile({ busy: true })
+              try {
+                open(await openProjectFile(f))
+              } catch (err) {
+                setFile({ bad: err instanceof Error ? err.message : String(err) })
+              }
+            }}
+          />
+        </label>
+        {file.busy && <span className="muted small-text">Opening…</span>}
+        {file.bad && <span className="bad small-text">{file.bad}</span>}
       </form>
       {list.map((p) => (
         <div key={p.id} className="card row">
@@ -100,10 +133,11 @@ function Projects({ open }: { open: (id: number) => void }) {
           <span className="muted small-text">
             {p.bpm} BPM · {p.patterns.length} {p.patterns.length === 1 ? 'pattern' : 'patterns'} · {new Date(p.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
           </span>
+          <span style={{ marginLeft: 'auto' }} />
+          <SaveFile project={p} small />
           <button
             type="button"
             className="small"
-            style={{ marginLeft: 'auto' }}
             onClick={() => {
               const { id: _old, ...rest } = p
               const now = Date.now()
@@ -125,7 +159,7 @@ function Open({ id, onClose }: { id: number; onClose: () => void }) {
   const [p, setP] = useState<Project | null | undefined>(undefined)
   useEffect(() => {
     let on = true
-    void db.projects.get(id).then((x) => on && setP(x ?? null))
+    void db.projects.get(id).then((x) => on && setP(x ? upgrade(x) : null))
     return () => {
       on = false
     }
