@@ -100,7 +100,7 @@ Build in order. Each milestone should leave the app usable. Check items off as t
 
 ## Full studio (see docs/STUDIO_PLAN.md)
 ### 1. Safety first
-- [ ] Production lab merged into `main`
+- [x] Production lab merged into `main`
 - [ ] Live site confirmed working
 - [x] Project files: save a project with its sounds, open it on any computer
 - [x] Back up and restore everything, with the date of the last backup
