@@ -32,7 +32,31 @@ export function audioBufferToWav(buf: AudioBuffer): Blob {
   return new Blob([wavHeader(out.byteLength, ch, buf.sampleRate), out], { type: 'audio/wav' })
 }
 
-function wavHeader(dataBytes: number, channels: number, rate: number): ArrayBuffer {
+/** Samples as 24-bit numbers, the standard for music recording. */
+export function toInt24(samples: Float32Array, gain = 1): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(samples.length * 3)
+  for (let i = 0, o = 0; i < samples.length; i++) {
+    const v = Math.round(Math.max(-1, Math.min(1, samples[i] * gain)) * 8388607)
+    out[o++] = v
+    out[o++] = v >> 8
+    out[o++] = v >> 16
+  }
+  return out
+}
+/** Wrap 24-bit samples (one blob or many pieces) as a WAV file. */
+export function wav24(data: BlobPart[], channels: number, rate: number): Blob {
+  const size = new Blob(data).size
+  return new Blob([wavHeader(size, channels, rate, 24), ...data], { type: 'audio/wav' })
+}
+/** Left and right samples side by side, the way a WAV stores them. */
+export function interleave(buf: AudioBuffer): Float32Array<ArrayBuffer> {
+  const n = buf.numberOfChannels
+  const out = new Float32Array(buf.length * n)
+  for (let c = 0; c < n; c++) buf.getChannelData(c).forEach((v, i) => (out[i * n + c] = v))
+  return out
+}
+
+function wavHeader(dataBytes: number, channels: number, rate: number, bits = 16): ArrayBuffer {
   const b = new ArrayBuffer(44)
   const v = new DataView(b)
   const str = (o: number, s: string) => [...s].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)))
@@ -43,9 +67,9 @@ function wavHeader(dataBytes: number, channels: number, rate: number): ArrayBuff
   v.setUint16(20, 1, true)
   v.setUint16(22, channels, true)
   v.setUint32(24, rate, true)
-  v.setUint32(28, rate * channels * 2, true)
-  v.setUint16(32, channels * 2, true)
-  v.setUint16(34, 16, true)
+  v.setUint32(28, (rate * channels * bits) / 8, true)
+  v.setUint16(32, (channels * bits) / 8, true)
+  v.setUint16(34, bits, true)
   str(36, 'data')
   v.setUint32(40, dataBytes, true)
   return b

@@ -12,6 +12,9 @@ interface BackupData {
 }
 export type Backup = Unpacked<BackupData>
 
+/** Pieces of a recording that hasn't been finished. They only make sense on the computer that made them. */
+const UNFINISHED = ['recordings', 'pieces']
+
 const LAST = 'lastBackup'
 /** Facts about this computer, not about the user's work: headphone delay and downloaded speech models. */
 const DEVICE = ['latency', 'asr', LAST]
@@ -25,6 +28,7 @@ export async function makeBackup(onProgress?: Progress): Promise<{ file: Blob; l
   // One transaction, so everything comes from the same moment.
   await db.transaction('r', db.tables, async () => {
     for (const t of db.tables) {
+      if (UNFINISHED.includes(t.name)) continue
       if (t.name === 'blobs') blobs = await db.blobs.toArray()
       else tables[t.name] = await t.toArray()
     }

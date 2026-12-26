@@ -12,6 +12,8 @@ export interface Hit {
   v: number
   /** Which drum. Unused on sample tracks. */
   d?: DrumId
+  /** Which pad, on a chopped sample. */
+  p?: number
   /** Split one step into several quick hits (a roll). */
   r?: number
 }
@@ -49,12 +51,105 @@ export interface Sample {
   pitch: number
   /** The sample's own tempo, if it should follow the project's tempo. */
   bpm: number | null
+  /** How it is played: one hit, chopped into pads, or across the keys. Missing = one hit. */
+  mode?: 'hit' | 'pads' | 'keys'
+  reverse?: boolean
+  pads?: Pad[]
+  /** Across the keys: the part that repeats while a note is held. */
+  loop?: { start: number; end: number } | null
+}
+export interface Pad {
+  start: number
+  end: number
+  reverse?: boolean
+  pitch?: number
+}
+export type FxType = 'gate' | 'comp' | 'drive' | 'filter' | 'chorus' | 'delay'
+export interface Fx {
+  id: string
+  type: FxType
+  on: boolean
+  /** Slider values by name. What each one means is in fx.ts. */
+  v: Record<string, number>
+}
+export type Wave = 'sine' | 'triangle' | 'sawtooth' | 'square'
+export interface Osc {
+  wave: Wave
+  /** Semitones above or below the note. */
+  tune: number
+  /** Hundredths of a semitone. */
+  fine: number
+  level: number
+}
+export interface Synth {
+  a: Osc
+  b: Osc
+  noise: number
+  /** Low-pass filter in Hz. 20000 = fully open. */
+  cutoff: number
+  res: number
+  /** How far the filter opens at the start of each note, in octaves. */
+  sweep: number
+  attack: number
+  decay: number
+  sustain: number
+  release: number
+  lfo: { to: 'pitch' | 'filter' | 'volume'; rate: number; depth: number }
+  /** Seconds to slide from the last note to this one. */
+  glide: number
+}
+/** One pass at the mic. The recording itself is never changed. */
+export interface Take {
+  id: string
+  audioId: number
+  name: string
+  /** Where in the recording the region's first moment is, in seconds. Below 0 if the take starts later than the region. */
+  offset: number
+  /** Length of the whole recording, in seconds. */
+  dur: number
+}
+/** From this moment of the region (seconds), play this take. */
+export interface Pick {
+  from: number
+  take: string
+}
+/** A stretch of vocals at one place in the song. */
+export interface Region {
+  id: string
+  track: string
+  /** The song block it belongs to. If that block is gone, the region is unplaced and silent. */
+  block: string | null
+  /** 16ths from the start of the block. */
+  at: number
+  /** Seconds. */
+  length: number
+  takes: Take[]
+  picks: Pick[]
+  gain: number
+  fadeIn: number
+  fadeOut: number
+  mute: boolean
+}
+export type AutoParam = 'volume' | 'pan' | 'filter' | 'reverb' | 'delay'
+/** A line drawn along the song that moves one control. Points belong to a block, so they move with it. */
+export interface Auto {
+  id: string
+  track: string
+  param: AutoParam
+  points: AutoPoint[]
+}
+export interface AutoPoint {
+  block: string
+  at: number
+  /** 0-1, from the bottom of the control to the top. */
+  v: number
 }
 export interface Track {
   id: string
   name: string
-  kind: 'drums' | 'notes' | 'sample'
-  inst?: InstrumentId
+  kind: 'drums' | 'notes' | 'sample' | 'vocal'
+  inst?: InstrumentId | 'synth'
+  synth?: Synth
   lanes?: Partial<Record<DrumId, Lane>>
   sample?: Sample
   volume: number
@@ -66,6 +161,11 @@ export interface Track {
   reverb: number
   mute: boolean
   solo: boolean
+  fx?: Fx[]
+  /** Dip this track each time the kick hits. */
+  duck?: { amount: number; release: number }
+  /** The track as finished audio, to save power. Only used while `key` still matches the track. */
+  frozen?: { audioId: number; key: string }
 }
 export interface Block {
   id: string
@@ -90,8 +190,32 @@ export interface Project {
   limiter: boolean
   /** Sounds this project brought in, so deleting it can clean up. */
   audio: number[]
+  regions: Region[]
+  auto: Auto[]
+  /** Group volumes. 1 = as mixed. */
+  beat: number
+  vocal: number
+  /** Frozen audio, which can always be made again. */
+  temp: number[]
 }
 
+export const FX_TYPES: FxType[] = ['gate', 'comp', 'drive', 'filter', 'chorus', 'delay']
+export const AUTO_PARAMS: AutoParam[] = ['volume', 'pan', 'filter', 'reverb', 'delay']
+/** The plainest possible tone. Everything else is up to the user. */
+export const PLAIN: Synth = {
+  a: { wave: 'sine', tune: 0, fine: 0, level: 1 },
+  b: { wave: 'sine', tune: 0, fine: 0, level: 0 },
+  noise: 0,
+  cutoff: 20000,
+  res: 0,
+  sweep: 0,
+  attack: 0.005,
+  decay: 0.2,
+  sustain: 1,
+  release: 0.05,
+  lfo: { to: 'pitch', rate: 5, depth: 0 },
+  glide: 0,
+}
 export const DRUMS: { id: DrumId; name: string }[] = [
   { id: 'kick', name: 'Kick' },
   { id: 'snare', name: 'Snare' },
@@ -128,6 +252,11 @@ export function newProject(name: string, bpm = 90): Project {
     volume: 0.8,
     limiter: true,
     audio: [],
+    regions: [],
+    auto: [],
+    beat: 1,
+    vocal: 1,
+    temp: [],
   }
 }
 
@@ -149,6 +278,8 @@ export function removeTrack(p: Project, id: string): Project {
     tracks: p.tracks.filter((t) => t.id !== id),
     patterns: p.patterns.map((x) => ({ ...x, clips: Object.fromEntries(Object.entries(x.clips).filter(([k]) => k !== id)) })),
     song: p.song.map((b) => ({ ...b, muted: b.muted.filter((m) => m !== id) })),
+    regions: p.regions.filter((r) => r.track !== id),
+    auto: p.auto.filter((a) => a.track !== id),
   }
 }
 const nextName = (p: Project): string => {
@@ -164,7 +295,7 @@ export const removePattern = (p: Project, id: string): Project => (p.patterns.le
 
 /** Put a hit in, change its loudness or roll, or take it out if it is already exactly like that. */
 export function toggleHit(c: Clip, h: Hit): Clip {
-  const same = (x: Hit) => x.s === h.s && x.d === h.d
+  const same = (x: Hit) => x.s === h.s && x.d === h.d && x.p === h.p
   const old = c.hits.find(same)
   const rest = c.hits.filter((x) => !same(x))
   return { ...c, hits: old && old.v === h.v && (old.r ?? 1) === (h.r ?? 1) ? rest : [...rest, h] }
@@ -202,15 +333,19 @@ export function audible(p: Project, t: Track, muted: string[] = []): boolean {
   return !t.mute && !muted.includes(t.id) && (!p.tracks.some((x) => x.solo) || t.solo)
 }
 
-export const isEmpty = (p: Project): boolean => p.patterns.every((x) => Object.values(x.clips).every((c) => !c.hits.length && !c.notes.length))
+/** Tracks written in the note editor, not on the step grid. */
+export const usesNotes = (t: Track): boolean => t.kind === 'notes' || t.sample?.mode === 'keys'
+export const isEmpty = (p: Project): boolean => !p.regions.length && p.patterns.every((x) => Object.values(x.clips).every((c) => !c.hits.length && !c.notes.length))
 
 /** Every sound the project plays. */
-export const audioOf = (p: Project): number[] => [...new Set(p.tracks.flatMap((t) => (t.sample ? [t.sample.audioId] : [])))]
-/** Point the project at the same sounds under new numbers. */
+export const audioOf = (p: Project): number[] => [...new Set([...p.tracks.flatMap((t) => (t.sample ? [t.sample.audioId] : [])), ...p.regions.flatMap((r) => r.takes.map((t) => t.audioId))])]
+/** Point the project at the same sounds under new numbers. Frozen tracks thaw, because that audio stays behind. */
 export const mapAudio = (p: Project, f: (id: number) => number): Project => ({
   ...p,
-  tracks: p.tracks.map((t) => (t.sample ? { ...t, sample: { ...t.sample, audioId: f(t.sample.audioId) } } : t)),
+  tracks: p.tracks.map(({ frozen: _f, ...t }) => (t.sample ? { ...t, sample: { ...t.sample, audioId: f(t.sample.audioId) } } : t)),
+  regions: p.regions.map((r) => ({ ...r, takes: r.takes.map((t) => ({ ...t, audioId: f(t.audioId) })) })),
   audio: p.audio.map(f),
+  temp: [],
 })
 
 /**
@@ -234,16 +369,30 @@ const all = (x: unknown, ok: (o: Record<string, unknown>) => boolean): boolean =
 /** Check a project that came from a file. Returns null if it could not have been made by the lab. */
 export function readProject(x: unknown): Project | null {
   const clip = (c: unknown) =>
-    isObject(c) && all(c.hits, (h) => num(h.s, 0, 1024) && num(h.v, 0, 1) && (h.r === undefined || num(h.r, 1, 16))) && all(c.notes, (n) => num(n.s, 0, 1024) && num(n.l, 0, 1024) && num(n.m, 0, 127) && num(n.v, 0, 1))
+    isObject(c) && all(c.hits, (h) => num(h.s, 0, 1024) && num(h.v, 0, 1) && (h.p === undefined || num(h.p, 0, 15)) && (h.r === undefined || num(h.r, 1, 16))) && all(c.notes, (n) => num(n.s, 0, 1024) && num(n.l, 0, 1024) && num(n.m, 0, 127) && num(n.v, 0, 1))
   const ok =
     isObject(x) &&
     typeof x.name === 'string' &&
     num(x.bpm, 20, 400) &&
-    all(x.tracks, (t) => typeof t.id === 'string' && typeof t.name === 'string' && ['drums', 'notes', 'sample'].includes(t.kind as string) && (t.kind !== 'sample' || (isObject(t.sample) && num(t.sample.audioId, 1, Infinity)))) &&
+    all(x.tracks, (t) => typeof t.id === 'string' && typeof t.name === 'string' && ['drums', 'notes', 'sample', 'vocal'].includes(t.kind as string) && (t.fx === undefined || all(t.fx, (f) => FX_TYPES.includes(f.type as FxType) && isObject(f.v) && Object.values(f.v).every((v) => num(v, -1e5, 1e5)))) && (t.kind !== 'sample' || (isObject(t.sample) && num(t.sample.audioId, 1, Infinity)))) &&
     all(x.patterns, (p) => typeof p.id === 'string' && typeof p.name === 'string' && num(p.bars, 1, 64) && isObject(p.clips) && Object.values(p.clips).every(clip)) &&
     (x.patterns as unknown[]).length > 0 &&
     all(x.song, (b) => typeof b.id === 'string' && typeof b.pattern === 'string' && num(b.times, 1, 256)) &&
-    Array.isArray(x.audio)
+    Array.isArray(x.audio) &&
+    (x.regions === undefined ||
+      all(
+        x.regions,
+        (r) =>
+          typeof r.id === 'string' &&
+          typeof r.track === 'string' &&
+          num(r.at, -1e5, 1e5) &&
+          num(r.length, 0, 36000) &&
+          num(r.gain, 0, 8) &&
+          all(r.takes, (t) => typeof t.id === 'string' && num(t.audioId, -1, Infinity) && num(t.offset, -36000, 36000) && num(t.dur, 0, 36000)) &&
+          all(r.picks, (k) => num(k.from, 0, 36000) && typeof k.take === 'string') &&
+          (r.picks as unknown[]).length > 0,
+      )) &&
+    (x.auto === undefined || all(x.auto, (a) => typeof a.track === 'string' && AUTO_PARAMS.includes(a.param as AutoParam) && all(a.points, (q) => typeof q.block === 'string' && num(q.at, 0, 1e5) && num(q.v, 0, 1))))
   if (!ok) return null
   const { id: _id, ...p } = x as unknown as Project
   return upgrade(p)

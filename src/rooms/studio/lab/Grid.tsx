@@ -39,21 +39,22 @@ interface Shared {
 export function StepGrid({ project, pattern, track, edit, player, playing }: Shared) {
   const [vel, setVel] = useState(0.7)
   const [roll, setRoll] = useState(1)
+  const pads = track.sample?.mode === 'pads' ? (track.sample.pads ?? []) : null
   const paint = useRef<{ row: string; add: boolean } | null>(null)
   /** One drag is one undo step. */
   const stroke = useRef(0)
   const slots = slotsOf(pattern)
   const clip = clipOf(pattern, track.id)
-  const rows: { id: DrumId | undefined; name: string }[] = track.kind === 'drums' ? DRUMS : [{ id: undefined, name: track.sample?.name ?? 'Sample' }]
+  const rows: { id?: DrumId; pad?: number; name: string }[] = pads ? pads.map((_, pad) => ({ pad, name: `Pad ${pad + 1}` })) : track.kind === 'drums' ? DRUMS : [{ name: track.sample?.name ?? 'Sample' }]
   useEffect(() => {
     const up = () => (paint.current = null)
     window.addEventListener('pointerup', up)
     return () => window.removeEventListener('pointerup', up)
   }, [])
 
-  const at = (d: DrumId | undefined, s: number) => clip.hits.find((h) => h.d === d && h.s === s)
+  const at = (r: (typeof rows)[number], s: number) => clip.hits.find((h) => h.d === r.id && h.p === r.pad && h.s === s)
   const put = (h: Hit) => edit((p) => editClip(p, pattern.id, track.id, (c) => toggleHit(c, h)), `paint${stroke.current}`)
-  const hit = (d: DrumId | undefined, s: number): Hit => ({ s, v: vel, ...(d ? { d } : {}), ...(roll > 1 ? { r: roll } : {}) })
+  const hit = (r: (typeof rows)[number], s: number): Hit => ({ s, v: vel, ...(r.id ? { d: r.id } : {}), ...(r.pad === undefined ? {} : { p: r.pad }), ...(roll > 1 ? { r: roll } : {}) })
 
   return (
     <>
@@ -81,12 +82,12 @@ export function StepGrid({ project, pattern, track, edit, player, playing }: Sha
         <div className="lab-steps" style={{ minWidth: `${7 + slots * 1.75}rem` }}>
           {rows.map((r) => (
             <div key={r.name} className="lab-row">
-              <button type="button" className="lab-name" title="Hear it" onClick={() => player.tap(track.id, hit(r.id, 0))}>
+              <button type="button" className="lab-name" title="Hear it" onClick={() => player.tap(track.id, hit(r, 0))}>
                 {r.name}
               </button>
               <div className="lab-cells" style={{ gridTemplateColumns: `repeat(${slots}, 1fr)` }}>
                 {Array.from({ length: slots }, (_, s) => {
-                  const h = at(r.id, s)
+                  const h = at(r, s)
                   return (
                     <button
                       key={s}
@@ -98,7 +99,7 @@ export function StepGrid({ project, pattern, track, edit, player, playing }: Sha
                       onPointerDown={(e) => {
                         e.currentTarget.releasePointerCapture?.(e.pointerId)
                         stroke.current++
-                        const n = hit(r.id, s)
+                        const n = hit(r, s)
                         const same = !!h && h.v === n.v && (h.r ?? 1) === (n.r ?? 1)
                         paint.current = { row: r.name, add: !same }
                         put(n)
@@ -106,9 +107,9 @@ export function StepGrid({ project, pattern, track, edit, player, playing }: Sha
                       }}
                       onPointerEnter={() => {
                         const m = paint.current
-                        if (m && m.row === r.name && m.add === !h) put(m.add ? hit(r.id, s) : h!)
+                        if (m && m.row === r.name && m.add === !h) put(m.add ? hit(r, s) : h!)
                       }}
-                      onKeyDown={(e) => e.key === 'Enter' && put(hit(r.id, s))}
+                      onKeyDown={(e) => e.key === 'Enter' && put(hit(r, s))}
                     >
                       {h?.r ? h.r : ''}
                     </button>

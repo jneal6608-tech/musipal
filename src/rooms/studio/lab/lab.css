@@ -272,25 +272,6 @@
   margin-bottom: 0.6rem;
 }
 
-.blocks {
-  margin: 0 0 0.75rem;
-  padding: 0;
-  list-style: none;
-}
-
-.blocks li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem;
-  border-top: 1px solid var(--line);
-}
-
-.blocks li.now:not(.still) {
-  background: rgb(155 135 255 / 18%);
-}
-
 .block-tracks {
   flex: 1;
 }
@@ -304,4 +285,268 @@
   height: 60px;
   border-radius: 8px;
   background: var(--bg);
+}
+
+.locked {
+  opacity: 0.55;
+}
+
+.learn {
+  margin-top: 0.75rem;
+}
+
+.learn summary {
+  cursor: pointer;
+}
+
+.waves {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
+.tl {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.tl-tools {
+  margin: 0.75rem 0;
+}
+
+.tl-inner {
+  position: relative;
+  min-width: 100%;
+}
+
+.tl-row {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  border-bottom: 1px solid var(--line);
+}
+
+.tl-name {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 2px 0.4rem;
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.tl-title {
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tl-ruler {
+  position: relative;
+  height: 30px;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.tl-ruler > span {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  padding: 6px 0 0 4px;
+  border-left: 1px solid #6f60a3;
+  font-size: 0.75rem;
+  user-select: none;
+  pointer-events: none;
+}
+
+.tl-range {
+  position: absolute;
+  inset: 0 auto 0 auto;
+  background: rgb(255 180 84 / 35%);
+  pointer-events: none;
+}
+
+.tl-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent-2);
+  pointer-events: none;
+}
+
+.tl-lane {
+  position: relative;
+}
+
+.tl-block {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 4px;
+  overflow: hidden;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tl-block.on,
+.tl-region.on {
+  border-color: #fff;
+}
+
+.tl-region {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  overflow: hidden;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: rgb(155 135 255 / 25%);
+  cursor: grab;
+  touch-action: none;
+}
+
+.tl-region::before,
+.tl-region::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  background: rgb(255 255 255 / 18%);
+  cursor: ew-resize;
+}
+
+.tl-region::before {
+  left: 0;
+}
+
+.tl-region::after {
+  right: 0;
+}
+
+.tl-region.off {
+  opacity: 0.4;
+}
+
+.tl-takes {
+  position: absolute;
+  top: 2px;
+  left: 10px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgb(20 17 31 / 75%);
+  font-size: 0.7rem;
+}
+
+.tl-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 8.5rem;
+  z-index: 3;
+  width: 2px;
+  background: #fff;
+  pointer-events: none;
+}
+
+.tl-lane svg {
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.tl-lane path {
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 2;
+}
+
+.tl-lane circle {
+  fill: var(--accent-2);
+}
+
+.tl-lane text {
+  fill: var(--text);
+  font-size: 12px;
+  user-select: none;
+}
+
+.take {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.take-lane {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--bg);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.take-lane .waves {
+  position: relative;
+}
+
+.take-on,
+.take-span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgb(155 135 255 / 45%);
+}
+
+.take-span {
+  background: rgb(255 180 84 / 40%);
+}
+
+.rec-dot {
+  color: #ff9c9c;
+}
+
+.strip.on {
+  border-color: var(--accent-2);
+}
+
+.meter.slim {
+  height: 8px;
+}
+
+.clip-light.on {
+  background: #a32f2f;
+  color: #fff;
+}
+
+.fx {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.fx.off .fx-knobs {
+  opacity: 0.5;
+}
+
+.fx-knobs {
+  margin-top: 0.5rem;
+}
+
+.synth {
+  margin-bottom: 0.9rem;
 }

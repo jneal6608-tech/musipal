@@ -9,16 +9,19 @@ import { Why } from '../../../shell/lessons/Why'
 import { DrillPage, type DrillLesson } from '../../../ui/DrillPage'
 import { NumberField } from '../../../ui/NumberField'
 import { useMidi } from '../ChordLab'
-import { LabPlayer } from './engine'
+import { LabPlayer, type PlayOptions } from './engine'
 import { ExportPanel } from './Export'
 import { openProjectFile } from './file'
 import { PianoRoll, StepGrid } from './Grid'
 import { KitPanel, MixPanel, MuteSolo } from './Mix'
-import { addPattern, clipOf, DRUMS, editClip, editPattern, editTrack, newProject, newTrack, removePattern, removeTrack, secondsOf, slotsOf, timeline, upgrade, type Project } from './project'
+import { addPattern, clipOf, DRUMS, editClip, editPattern, editTrack, newProject, newTrack, PLAIN, removePattern, removeTrack, slotsOf, upgrade, usesNotes, type Project } from './project'
 import { SaveFile } from './SaveFile'
+import { songSlots } from './regions'
 import { SampleBox, SamplePicker } from './SampleBox'
-import { SongPanel } from './Song'
-import { deleteProject, useProject } from './store'
+import { Arrange } from './Arrange'
+import type { VocalRecorder } from './record'
+import { deleteProject, tidyFrozen, useProject } from './store'
+import { SynthBox } from './SynthBox'
 import './lab.css'
 
 const LESSON: DrillLesson = {
@@ -53,6 +56,14 @@ const LESSON: DrillLesson = {
       ),
     },
     {
+      heading: 'Your voice goes underneath',
+      body: (
+        <p>
+          In the Arrange tab you can record over the beat. Think of the beat as a road and your vocals as cars: they sit on it, and if you move a stretch of road, its cars go with it.
+        </p>
+      ),
+    },
+    {
       heading: 'Nothing here is made for you',
       body: <p>The lab is like a piano: it has sounds, and it never plays on its own. Every project starts empty. What goes in is yours.</p>,
     },
@@ -60,7 +71,7 @@ const LESSON: DrillLesson = {
       heading: 'Keep a spare',
       body: (
         <p>
-          Beats save by themselves, but only inside Chrome on this computer. That's like having one house key. A <Term id="project-file">project file</Term> is the spare you
+          Songs save by themselves, but only inside Chrome on this computer. That's like having one house key. A <Term id="project-file">project file</Term> is the spare you
           leave with a neighbour: save one from the Export tab, and keep it somewhere else.
         </p>
       ),
@@ -73,7 +84,7 @@ export function Lab() {
   const id = Number(params.get('p')) || null
   const open = useCallback((n: number | null) => setParams(n ? { p: String(n) } : {}), [setParams])
   return (
-    <DrillPage room="studio" title="🧪 Production lab" intro="Make your own beats: drums, bass, chords, melodies and your own sounds. Saved on this Chromebook as you go." lesson={LESSON}>
+    <DrillPage room="studio" title="🧪 Production lab" intro="Make your own songs: drums, bass, chords, melodies, your own sounds and your voice. Saved on this Chromebook as you go." lesson={LESSON}>
       {id ? <Open key={id} id={id} onClose={() => open(null)} /> : <Projects open={open} />}
     </DrillPage>
   )
@@ -159,7 +170,10 @@ function Open({ id, onClose }: { id: number; onClose: () => void }) {
   const [p, setP] = useState<Project | null | undefined>(undefined)
   useEffect(() => {
     let on = true
-    void db.projects.get(id).then((x) => on && setP(x ? upgrade(x) : null))
+    void db.projects.get(id).then(async (x) => {
+      const now = x ? await tidyFrozen(upgrade(x)) : null
+      if (on) setP(now)
+    })
     return () => {
       on = false
     }
@@ -182,7 +196,7 @@ const KEYS = ['a', 'w', 's', 'e', 'd', 'f', 't', 'g', 'y', 'h', 'u', 'j', 'k', '
 type Tab = 'make' | 'arrange' | 'mix' | 'export'
 
 function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
-  const { project, edit, undo, redo, canUndo, canRedo } = useProject(first)
+  const { project, edit, undo, redo, canUndo, canRedo, commit } = useProject(first)
   const [player] = useState(() => new LabPlayer(first))
   const [playing, setPlaying] = useState<'pattern' | 'song' | null>(null)
   const [tab, setTab] = useState<Tab>('make')
@@ -193,9 +207,15 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
   const [low, setLow] = useState<Record<string, number>>({})
   const [ready, setReady] = useState(0)
   const [adding, setAdding] = useState(false)
+  const [cursor, setCursor] = useState(0)
+  const [recorder, setRecorder] = useState<VocalRecorder | null>(null)
+  const stopRecording = useRef<(() => void) | null>(null)
+  /** A new BPM that is waiting for an answer, because there are vocals. */
+  const [newBpm, setNewBpm] = useState<number | null>(null)
+  const [bpmBox, setBpmBox] = useState(0)
   const pattern = project.patterns.find((x) => x.id === patId) ?? project.patterns[0]
-  const track = project.tracks.find((t) => t.id === trackId) ?? project.tracks[0]
-  const base = track ? (low[track.id] ?? INSTRUMENTS.find((i) => i.id === track.inst)?.low ?? 48) : 48
+  const track = project.tracks.find((t) => t.id === trackId && t.kind !== 'vocal') ?? project.tracks.find((t) => t.kind !== 'vocal')
+  const base = track ? (low[track.id] ?? (track.sample || track.inst === 'synth' ? 48 : undefined) ?? INSTRUMENTS.find((i) => i.id === track.inst)?.low ?? 48) : 48
 
   useEffect(() => player.sync(project), [player, project])
   useEffect(() => {
@@ -224,9 +244,9 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
     setPlaying(null)
   }, [player])
   const play = useCallback(
-    (what: 'pattern' | 'song', block?: string) => {
+    (what: 'pattern' | 'song', opts?: PlayOptions) => {
       setPlaying(what)
-      void player.play(what === 'song' ? 'song' : { pattern: pattern.id }, block)
+      void player.play(what === 'song' ? 'song' : { pattern: pattern.id }, opts)
     },
     [player, pattern.id],
   )
@@ -239,7 +259,7 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
   }
   function noteOn(key: string, m: number, v = 0.7) {
     if (!track || held.current.has(key)) return
-    if (track.kind === 'notes') held.current.set(key, { voice: player.press(track.id, m, v, 8), m, from: where(), pattern: pattern.id, v })
+    if (usesNotes(track)) held.current.set(key, { voice: player.press(track.id, m, v, 8), m, from: where(), pattern: pattern.id, v })
   }
   function noteOff(key: string) {
     const h = held.current.get(key)
@@ -256,18 +276,21 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
     edit((p) => editClip(p, pattern.id, track.id, (c) => ({ ...c, notes: [...c.notes.filter((n) => !(n.s === s && n.m === h.m)), { s, l, m: h.m, v: h.v }] })), 'rec')
   }
   function pad(i: number, v = 0.7) {
-    if (!track || track.kind === 'notes') return
+    if (!track || usesNotes(track)) return
     const d = track.kind === 'drums' ? DRUMS[i]?.id : undefined
     if (track.kind === 'drums' && !d) return
-    void player.tap(track.id, { s: 0, v, d })
+    const n = track.sample?.mode === 'pads' ? i : undefined
+    if (n !== undefined && !track.sample?.pads?.[n]) return
+    const which = { ...(d ? { d } : {}), ...(n === undefined ? {} : { p: n }) }
+    void player.tap(track.id, { s: 0, v, ...which })
     const at = where()
     if (at === null) return
     const s = Math.round(at) % slotsOf(pattern)
-    edit((p) => editClip(p, pattern.id, track.id, (c) => ({ ...c, hits: [...c.hits.filter((h) => !(h.s === s && h.d === d)), { s, v, ...(d ? { d } : {}) }] })), 'rec')
+    edit((p) => editClip(p, pattern.id, track.id, (c) => ({ ...c, hits: [...c.hits.filter((h) => !(h.s === s && h.d === d && h.p === n)), { s, v, ...which }] })), 'rec')
   }
   const midi = useMidi((m, on, vel) => {
-    if (track?.kind === 'notes') return on ? noteOn(`midi${m}`, m, Math.max(0.2, vel)) : noteOff(`midi${m}`)
-    if (on) pad(m % 12, Math.max(0.2, vel))
+    if (track && usesNotes(track)) return on ? noteOn(`midi${m}`, m, Math.max(0.2, vel)) : noteOff(`midi${m}`)
+    if (on) pad(track?.sample?.mode === 'pads' ? (m + 12) % 16 : m % 12, Math.max(0.2, vel))
   })
 
   const act = useRef<{ down: (e: KeyboardEvent) => void; up: (e: KeyboardEvent) => void }>({ down: () => {}, up: () => {} })
@@ -277,6 +300,14 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
         const el = e.target as HTMLElement
         if (el.closest('input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, select')) return
         const k = e.key.toLowerCase()
+        // While recording, the only key that does anything is Space, and it stops.
+        if (recorder) {
+          if (k === ' ') {
+            e.preventDefault()
+            if (!e.repeat) stopRecording.current?.()
+          }
+          return
+        }
         if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'y')) {
           e.preventDefault()
           return k === 'y' || e.shiftKey ? redo() : undo()
@@ -284,7 +315,7 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
         if (e.ctrlKey || e.metaKey || e.altKey) return
         if (k === ' ') {
           e.preventDefault()
-          if (!e.repeat) (playing ? stop : () => play(tab === 'arrange' ? 'song' : 'pattern'))()
+          if (!e.repeat) (playing ? stop : () => (tab === 'make' ? play('pattern') : play('song', { at: tab === 'arrange' ? cursor : 0 })))()
           return
         }
         if (e.repeat || tab !== 'make') return
@@ -305,16 +336,16 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
     }
   }, [])
 
+  const myVocals = project.regions.flatMap((r) => r.takes.map((t) => ({ audioId: t.audioId, name: `${project.tracks.find((x) => x.id === r.track)?.name ?? 'Vocals'}, ${t.name}` })))
   const addTrack = (t: ReturnType<typeof newTrack>, audio: number[] = []) => {
     edit((p) => ({ ...p, tracks: [...p.tracks, t], audio: [...p.audio, ...audio] }))
     setTrackId(t.id)
     setAdding(false)
   }
-  const songSecs = secondsOf(project, timeline(project, 'song'))
 
   return (
     <div className="lab">
-      <div className="card lab-bar">
+      <div className={`card lab-bar ${recorder ? 'locked' : ''}`} inert={!!recorder}>
         <div className="row">
           <button type="button" className="small" onClick={onClose}>
             ← All beats
@@ -337,13 +368,13 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
               <button type="button" className="primary" onClick={() => play('pattern')}>
                 ▶ Pattern {pattern.name}
               </button>
-              <button type="button" onClick={() => play('song')} disabled={!songSecs}>
+              <button type="button" onClick={() => play('song')} disabled={!songSlots(project)}>
                 ▶ Song
               </button>
             </>
           )}
           <label>
-            <Term id="bpm">BPM</Term> <NumberField value={project.bpm} min={40} max={200} width="5rem" onCommit={(bpm) => edit((p) => ({ ...p, bpm }))} />
+            <Term id="bpm">BPM</Term> <NumberField key={bpmBox} value={project.bpm} min={40} max={200} width="5rem" onCommit={(bpm) => (project.regions.length ? setNewBpm(bpm) : edit((p) => ({ ...p, bpm })))} />
           </label>
           <label>
             <Term id="swing">Swing</Term> <input type="range" min={0} max={0.5} step={0.01} value={project.swing} aria-label="Swing" onChange={(e) => edit((p) => ({ ...p, swing: Number(e.target.value) }), 'swing')} />{' '}
@@ -354,6 +385,46 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
           </label>
           <span className="small-text muted">Space = play and stop</span>
         </div>
+        {newBpm !== null && (
+          <div className="banner warn">
+            <p style={{ margin: 0 }}>
+              <strong>Your vocals won't change speed.</strong> At {newBpm} BPM the beat moves but the recordings stay as they were sung, so they'll drift apart from it.
+            </p>
+            <div className="row">
+              <button
+                type="button"
+                className="primary"
+                onClick={async () => {
+                  const { id: _old, ...rest } = project
+                  const now = Date.now()
+                  await db.projects.add({ ...rest, name: `${project.name} (${project.bpm} BPM)`, createdAt: now, updatedAt: now })
+                  edit((p) => ({ ...p, bpm: newBpm }))
+                  setNewBpm(null)
+                }}
+              >
+                Keep a copy at {project.bpm}, then change
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  edit((p) => ({ ...p, bpm: newBpm }))
+                  setNewBpm(null)
+                }}
+              >
+                Just change it
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewBpm(null)
+                  setBpmBox((n) => n + 1)
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
         <div className="row tabs" role="tablist">
           {(
             [
@@ -421,7 +492,7 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
           </div>
           <div className="card">
             <div className="row track-tabs">
-              {project.tracks.map((t) => {
+              {project.tracks.filter((t) => t.kind !== 'vocal').map((t) => {
                 const c = clipOf(pattern, t.id)
                 return (
                   <span key={t.id} className={`track-tab ${t === track ? 'on' : ''} ${t.mute ? 'off' : ''}`}>
@@ -443,10 +514,13 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
                     {i.name}
                   </button>
                 ))}
+                <button type="button" className="small" title="Build your own sound from one plain tone" onClick={() => addTrack(newTrack('notes', 'Synth', { inst: 'synth', synth: PLAIN }))}>
+                  Synth
+                </button>
                 <button type="button" className="small" onClick={() => addTrack(newTrack('drums', 'Drums'))}>
                   Drums
                 </button>
-                <SamplePicker onPick={(sample) => addTrack(newTrack('sample', sample.name.slice(0, 24), { sample }), [sample.audioId])} />
+                <SamplePicker own={myVocals} onPick={(sample) => addTrack(newTrack('sample', sample.name.slice(0, 24), { sample }), [sample.audioId])} />
               </div>
             )}
             {track && (
@@ -455,13 +529,18 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
                   <input type="text" className="track-name" value={track.name} aria-label="Track name" onChange={(e) => edit((p) => editTrack(p, track.id, { name: e.target.value }), 'tname')} />
                   {track.kind === 'notes' && (
                     <>
-                      <select value={track.inst} aria-label="Sound" onChange={(e) => edit((p) => editTrack(p, track.id, { inst: e.target.value as InstrumentId }))}>
+                      <select value={track.inst} aria-label="Sound" onChange={(e) => edit((p) => editTrack(p, track.id, { inst: e.target.value as InstrumentId | 'synth', ...(e.target.value === 'synth' && !track.synth ? { synth: PLAIN } : {}) }))}>
                         {INSTRUMENTS.map((i) => (
                           <option key={i.id} value={i.id}>
                             {i.name}
                           </option>
                         ))}
+                        <option value="synth">Synth (your own sound)</option>
                       </select>
+                    </>
+                  )}
+                  {usesNotes(track) && (
+                    <>
                       <span className="small-text">
                         Octave{' '}
                         <button type="button" className="small" aria-label="Lower" disabled={base <= 12} onClick={() => setLow({ ...low, [track.id]: base - 12 })}>
@@ -486,7 +565,7 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
                     ● {rec ? 'Recording what you play' : 'Record by playing'}
                   </button>
                   <span className="small-text muted">
-                    {track.kind === 'drums' ? 'Keys 1 to 8 play the drums.' : track.kind === 'sample' ? 'Key 1 plays it.' : 'Keys A to L play notes, W E T Y U O are the black keys.'}
+                    {track.kind === 'drums' ? 'Keys 1 to 8 play the drums.' : track.sample?.mode === 'pads' ? 'Keys 1 to 8 play the first pads.' : !usesNotes(track) ? 'Key 1 plays it.' : 'Keys A to L play notes, W E T Y U O are the black keys.'}
                   </span>
                   {midi.names === null ? (
                     <button type="button" className="small" onClick={midi.connect}>
@@ -499,8 +578,9 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
                     Remove track
                   </button>
                 </div>
-                {track.kind === 'sample' && <SampleBox project={project} track={track} edit={edit} player={player} ready={ready} />}
-                {track.kind === 'notes' ? (
+                {track.kind === 'sample' && <SampleBox key={track.id} project={project} track={track} edit={edit} player={player} ready={ready} />}
+                {track.inst === 'synth' && <SynthBox key={track.id} track={track} edit={edit} />}
+                {usesNotes(track) ? (
                   <PianoRoll project={project} pattern={pattern} track={track} edit={edit} player={player} playing={!!playing} low={base} />
                 ) : (
                   <StepGrid project={project} pattern={pattern} track={track} edit={edit} player={player} playing={!!playing} />
@@ -512,13 +592,17 @@ function Editor({ first, onClose }: { first: Project; onClose: () => void }) {
         </>
       )}
       {tab === 'arrange' && (
-        <div className="card">
-          <SongPanel project={project} edit={edit} player={player} playing={playing === 'song'} onPlay={(b) => play('song', b)} />
-        </div>
+        <Arrange
+          {...{ project, edit, commit, player, cursor, setCursor, recorder, setRecorder }}
+          playing={playing === 'song'}
+          onPlay={(o) => play('song', o)}
+          onStop={stop}
+          stopRef={stopRecording}
+        />
       )}
       {tab === 'mix' && (
         <div className="card">
-          <MixPanel project={project} edit={edit} />
+          <MixPanel {...{ project, edit, commit, player }} playing={!!playing} />
         </div>
       )}
       {tab === 'export' && (
