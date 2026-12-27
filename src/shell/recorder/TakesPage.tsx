@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { roomLabel, ROOMS, type RoomTag } from '../../app/rooms'
 import { db, getBlob, type Take } from '../../db/db'
@@ -225,25 +225,44 @@ function Compare({ a, b, onClose }: { a: Take; b: Take; onClose: () => void }) {
   // Show the older take on the left ("then") and the newer on the right ("now").
   const [older, newer] = a.createdAt <= b.createdAt ? [a, b] : [b, a]
 
+  const [playing, setPlaying] = useState(false)
+  const halt = useRef<(() => void) | null>(null)
+  const turn = useRef(0)
+  useEffect(
+    () => () => {
+      turn.current++
+      halt.current?.()
+    },
+    [],
+  )
   async function playBoth() {
+    const mine = ++turn.current
     const blobs = await Promise.all([getBlob(older.audioId), getBlob(newer.audioId)])
-    const urls = blobs.map((bl) => (bl ? URL.createObjectURL(bl) : null))
-    if (!urls[0] || !urls[1]) return
-    const first = new Audio(urls[0])
-    first.onended = () => {
-      const second = new Audio(urls[1]!)
-      second.onended = () => urls.forEach((u) => u && URL.revokeObjectURL(u))
-      second.play()
+    if (mine !== turn.current || !blobs[0] || !blobs[1]) return
+    const urls = blobs.map((b) => URL.createObjectURL(b!))
+    const el = new Audio(urls[0])
+    halt.current = () => {
+      el.onended = null
+      el.pause()
+      urls.forEach((u) => URL.revokeObjectURL(u))
+      halt.current = null
+      setPlaying(false)
     }
-    first.play()
+    el.onended = () => {
+      el.onended = () => halt.current?.()
+      el.src = urls[1]
+      void el.play().catch(() => halt.current?.())
+    }
+    setPlaying(true)
+    void el.play().catch(() => halt.current?.())
   }
 
   return (
     <div className="card">
       <div className="row" style={{ marginBottom: '0.75rem' }}>
         <h3 style={{ margin: 0 }}>Side by side</h3>
-        <button type="button" className="primary small" onClick={playBoth}>
-          ▶ Play older, then newer
+        <button type="button" className="primary small" onClick={() => (playing ? halt.current?.() : void playBoth())}>
+          {playing ? '■ Stop' : '▶ Play older, then newer'}
         </button>
         <button type="button" className="small" style={{ marginLeft: 'auto' }} onClick={onClose}>
           Close

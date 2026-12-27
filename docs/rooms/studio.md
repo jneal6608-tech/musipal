@@ -35,3 +35,20 @@ A beat maker inside MusicPal. It is an instrument: it has sounds, and the user p
 - Mix: volume, pan, 3-band EQ and reverb per track, mute/solo, limiter on the whole beat.
 - Export: WAV download, straight into the Booth (tempo already known), or the Keeper vault.
 - Projects save automatically on the device, with undo and redo.
+- Project files (`.musicpal`) hold a project and all its sounds. Opening one always makes a new project, never replaces one.
+
+### For the builder: saved data
+- New project fields must be optional and get their neutral value in `upgrade()` (`lab/project.ts`), so older projects and files keep opening.
+- Any new place a project refers to a sound must be added to `audioOf()` and `mapAudio()`, or project files will leave that sound out.
+- Full backups (`src/files/backup.ts`) cover every database table automatically. Facts about the computer itself go in its `DEVICE` list, so they don't travel.
+
+### Vocals, mixing and exports (studio milestones 2 to 8)
+What the user can do is in `docs/STUDIO_PLAN.md`. How it's built, all in `src/rooms/studio/lab/`:
+- **`regions.ts`**: where vocals sit, and trimming, splitting and choosing takes. Pure maths with tests. A region belongs to a song block and stores its place in 16ths from that block's start. A region whose block is gone is unplaced and silent. Nothing here ever changes a recording.
+- **`record.ts`**: the mic is written to the `pieces` table every 2 seconds as 24-bit audio, then joined into WAV takes on stop. Leftover pieces mean a crash, and are offered back. Timing uses `correctTime()` plus the limiter's 6 ms when the limiter is on.
+- **`engine.ts`**: live playback and `renderProject()` share the same code for notes, vocals, ducks and lines. Exports line notes up 2 seconds ahead, because Chrome slows down badly with a whole song waiting.
+- **`mixer.ts`**: effects, then duck, EQ, pan, volume, group, master, limiter. Each group has its own reverb so separate files add up to the full song.
+- **`fx.ts`** and **`public/worklets/dynamics-processor.js`**: every effect starts neutral (it changes nothing) and adds no delay. No look-ahead and no oversampling, because both would shift the track.
+- **`bounce.ts`**: freezing and the zip of separate files. Frozen audio is 32-bit float, because before the volume slider a track can be louder than a normal WAV holds. A frozen track remembers everything its sound depends on (`freezeKey`). If any of that changes, it plays live again.
+- **`demos.tsx`**: before-and-after lesson sounds, made from single repeated notes. Never the user's project.
+- Places that refer to sounds must be listed in `audioOf` and `mapAudio` (`project.ts`), or project files will leave them out.

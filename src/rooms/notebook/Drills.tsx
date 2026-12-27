@@ -6,6 +6,8 @@ import { Why } from '../../shell/lessons/Why'
 import { recordResult } from '../../shell/progress/progress'
 import { addVaultItem, normalizeFeelings } from '../../shell/vault/vault'
 import { DrillPage, type DrillLesson } from '../../ui/DrillPage'
+import { useKept } from '../../ui/useKept'
+import { useSave } from '../../ui/useSave'
 import { pick } from '../voice/patterns'
 import { findWords } from './text'
 import './notebook.css'
@@ -104,9 +106,15 @@ const SCENES_LESSON: DrillLesson = {
 }
 
 export function FiveScenes() {
-  const [feeling, setFeeling] = useState('')
-  const [texts, setTexts] = useState<string[]>([])
+  // Kept while typing, so leaving the page loses nothing.
+  const [kept, keep, forget] = useKept('writing.scenes', { feeling: '', texts: [] as string[] })
+  const { feeling, texts } = kept
   const [saved, setSaved] = useState(false)
+  const { save: attempt, saving, problem } = useSave()
+  const change = (x: Partial<typeof kept>) => {
+    keep({ ...kept, ...x })
+    setSaved(false)
+  }
   return (
     <DrillPage room="notebook" title="🎭 One feeling, five scenes" intro="Draw a feeling. Write five different situations that carry it, without ever naming it." lesson={SCENES_LESSON}>
       <div className="card">
@@ -114,9 +122,7 @@ export function FiveScenes() {
           value={feeling}
           onPick={(f) => {
             if (filled(texts) && !saved && !confirm('Switch feeling? The scenes you typed here will be cleared.')) return
-            setFeeling(f)
-            setTexts([])
-            setSaved(false)
+            change({ feeling: f, texts: [] })
           }}
         />
         {feeling && (
@@ -128,24 +134,25 @@ export function FiveScenes() {
             <Boxes
               labels={[1, 2, 3, 4, 5].map((n) => `Scene ${n}`)}
               texts={texts}
-              setTexts={(t) => {
-                setTexts(t)
-                setSaved(false)
-              }}
+              setTexts={(t) => change({ texts: t })}
             />
             <Named feeling={feeling} texts={texts} />
             <button
               type="button"
               className="primary"
               style={{ marginTop: '0.75rem' }}
-              disabled={!filled(texts) || saved}
-              onClick={async () => {
-                await save({ kind: 'scenes', feeling, texts: texts.filter((t) => t.trim()) })
-                setSaved(true)
-              }}
+              disabled={!filled(texts) || saved || saving}
+              onClick={() =>
+                attempt(async () => {
+                  await save({ kind: 'scenes', feeling, texts: texts.filter((t) => t.trim()) })
+                  forget()
+                  setSaved(true)
+                })
+              }
             >
               {saved ? '✓ In your Feeling Library' : `Save ${filled(texts)} of 5 to my Feeling Library`}
             </button>
+            {problem}
           </>
         )}
       </div>
@@ -155,10 +162,15 @@ export function FiveScenes() {
 }
 
 export function ObjectRule() {
-  const [feeling, setFeeling] = useState('')
-  const [object, setObject] = useState('')
-  const [texts, setTexts] = useState<string[]>([''])
+  // Kept while typing, so leaving the page loses nothing.
+  const [kept, keep, forget] = useKept('writing.object', { feeling: '', object: '', texts: [''] })
+  const { feeling, object, texts } = kept
   const [saved, setSaved] = useState(false)
+  const { save: attempt, saving, problem } = useSave()
+  const change = (x: Partial<typeof kept>) => {
+    keep({ ...kept, ...x })
+    setSaved(false)
+  }
   return (
     <DrillPage
       room="notebook"
@@ -181,32 +193,36 @@ export function ObjectRule() {
       }}
     >
       <div className="card">
-        <FeelingCard value={feeling} onPick={(f) => (setFeeling(f), setSaved(false))} />
+        <FeelingCard value={feeling} onPick={(f) => change({ feeling: f })} />
         <div className="row" style={{ marginTop: '0.6rem' }}>
-          <button type="button" onClick={() => (setObject(pick(OBJECTS.filter((o) => o !== object))), setSaved(false))}>
+          <button type="button" onClick={() => change({ object: pick(OBJECTS.filter((o) => o !== object)) })}>
             {object ? 'Different object' : 'Draw an object'}
           </button>
-          <input type="text" value={object} placeholder="or name your own" aria-label="Object" onChange={(e) => (setObject(e.target.value), setSaved(false))} />
+          <input type="text" value={object} placeholder="or name your own" aria-label="Object" onChange={(e) => change({ object: e.target.value })} />
         </div>
         {feeling && object && (
           <>
             <p style={{ marginTop: '0.9rem' }}>
               Write <strong>{feeling}</strong> using only <strong>{object}</strong>. What happens to it? Where is it kept? Who touches it?
             </p>
-            <Boxes labels={['Your piece']} texts={texts} setTexts={(t) => (setTexts(t), setSaved(false))} rows={6} />
+            <Boxes labels={['Your piece']} texts={texts} setTexts={(t) => change({ texts: t })} rows={6} />
             <Named feeling={feeling} texts={texts} />
             <button
               type="button"
               className="primary"
               style={{ marginTop: '0.75rem' }}
-              disabled={!filled(texts) || saved}
-              onClick={async () => {
-                await save({ kind: 'object', feeling, prompt: object, texts })
-                setSaved(true)
-              }}
+              disabled={!filled(texts) || saved || saving}
+              onClick={() =>
+                attempt(async () => {
+                  await save({ kind: 'object', feeling, prompt: object, texts })
+                  forget()
+                  setSaved(true)
+                })
+              }
             >
               {saved ? '✓ Saved' : 'Save'}
             </button>
+            {problem}
           </>
         )}
       </div>
@@ -216,9 +232,15 @@ export function ObjectRule() {
 }
 
 export function ZoomLadder() {
-  const [moment, setMoment] = useState('')
-  const [texts, setTexts] = useState<string[]>([])
+  // Kept while typing, so leaving the page loses nothing.
+  const [kept, keep, forget] = useKept('writing.zoom', { moment: '', texts: [] as string[] })
+  const { moment, texts } = kept
   const [saved, setSaved] = useState(false)
+  const { save: attempt, saving, problem } = useSave()
+  const change = (x: Partial<typeof kept>) => {
+    keep({ ...kept, ...x })
+    setSaved(false)
+  }
   return (
     <DrillPage
       room="notebook"
@@ -246,27 +268,31 @@ export function ZoomLadder() {
       <div className="card">
         <label className="stack">
           The moment, in a few words
-          <input type="text" value={moment} onChange={(e) => (setMoment(e.target.value), setSaved(false))} placeholder="Something that takes ten seconds or less" />
+          <input type="text" value={moment} onChange={(e) => change({ moment: e.target.value })} placeholder="Something that takes ten seconds or less" />
         </label>
         {moment.trim() && (
           <>
             <Boxes
               labels={['🏙️ Wide: the whole place', '🧍 Medium: the people', '🔍 Extreme close-up: one tiny detail']}
               texts={texts}
-              setTexts={(t) => (setTexts(t), setSaved(false))}
+              setTexts={(t) => change({ texts: t })}
             />
             <button
               type="button"
               className="primary"
               style={{ marginTop: '0.75rem' }}
-              disabled={filled(texts) < 3 || saved}
-              onClick={async () => {
-                await save({ kind: 'zoom', prompt: moment.trim(), texts })
-                setSaved(true)
-              }}
+              disabled={filled(texts) < 3 || saved || saving}
+              onClick={() =>
+                attempt(async () => {
+                  await save({ kind: 'zoom', prompt: moment.trim(), texts })
+                  forget()
+                  setSaved(true)
+                })
+              }
             >
               {saved ? '✓ Saved' : `Save (${filled(texts)} of 3)`}
             </button>
+            {problem}
           </>
         )}
       </div>
@@ -276,10 +302,15 @@ export function ZoomLadder() {
 }
 
 export function RewriteLadder() {
-  const [line, setLine] = useState('')
-  const [texts, setTexts] = useState<string[]>([])
-  const [fav, setFav] = useState<number | null>(null)
+  // Kept while typing, so leaving the page loses nothing.
+  const [kept, keep, forget] = useKept('writing.rewrite', { line: '', texts: [] as string[], fav: null as number | null })
+  const { line, texts, fav } = kept
   const [saved, setSaved] = useState(false)
+  const { save: attempt, saving, problem } = useSave()
+  const change = (x: Partial<typeof kept>) => {
+    keep({ ...kept, ...x })
+    setSaved(false)
+  }
   const all = [line, ...texts]
   return (
     <DrillPage
@@ -306,17 +337,17 @@ export function RewriteLadder() {
       <div className="card">
         <label className="stack">
           Your line
-          <textarea rows={2} value={line} onChange={(e) => (setLine(e.target.value), setSaved(false))} />
+          <textarea rows={2} value={line} onChange={(e) => change({ line: e.target.value })} />
         </label>
         {line.trim() && (
           <>
-            <Boxes labels={['Version 1', 'Version 2', 'Version 3', 'Version 4', 'Version 5']} texts={texts} setTexts={(t) => (setTexts(t), setSaved(false))} rows={2} />
+            <Boxes labels={['Version 1', 'Version 2', 'Version 3', 'Version 4', 'Version 5']} texts={texts} setTexts={(t) => change({ texts: t })} rows={2} />
             {filled(texts) >= 5 && (
               <>
                 <p style={{ marginTop: '0.9rem' }}>Say all six out loud. Which one is your favourite?</p>
                 {all.map((t, i) => (
                   <label key={i} className="fav">
-                    <input type="radio" name="fav" checked={fav === i} onChange={() => (setFav(i), setSaved(false))} /> {t}
+                    <input type="radio" name="fav" checked={fav === i} onChange={() => change({ fav: i })} /> {t}
                     {i === 0 && <span className="muted small-text"> (the original)</span>}
                   </label>
                 ))}
@@ -326,16 +357,20 @@ export function RewriteLadder() {
               <button
                 type="button"
                 className="primary"
-                disabled={filled(texts) < 5 || fav === null || saved}
-                onClick={async () => {
-                  await save({ kind: 'rewrite', prompt: line.trim(), texts, favorite: fav! })
-                  await addVaultItem({ kind: 'line', title: all[fav!].trim().slice(0, 60), text: all[fav!].trim(), feelings: [], source: 'Rewrite ladder' })
-                  setSaved(true)
-                }}
+                disabled={filled(texts) < 5 || fav === null || saved || saving}
+                onClick={() =>
+                  attempt(async () => {
+                    await save({ kind: 'rewrite', prompt: line.trim(), texts, favorite: fav! })
+                    await addVaultItem({ kind: 'line', title: all[fav!].trim().slice(0, 60), text: all[fav!].trim(), feelings: [], source: 'Rewrite ladder' })
+                    forget()
+                    setSaved(true)
+                  })
+                }
               >
                 {saved ? '✓ Saved, favourite is in your vault' : 'Save, and keep my favourite in the vault'}
               </button>
             </div>
+            {problem}
           </>
         )}
       </div>

@@ -97,3 +97,20 @@ Build in order. Each milestone should leave the app usable. Check items off as t
 - [x] Mixer: volume, pan, EQ, reverb, mute/solo, limiter
 - [x] Autosave, undo/redo, several projects
 - [x] WAV export, to the Booth, to the vault
+
+## Full studio (see docs/STUDIO_PLAN.md)
+### 1. Safety first
+- [x] Production lab merged into `main`
+- [ ] Live site confirmed working
+- [x] Project files: save a project with its sounds, open it on any computer
+- [x] Back up and restore everything, with the date of the last backup
+- [x] Older projects open without changes
+### Later milestones
+- [x] 2. Vocal tracks: a timeline, full-quality recording lined up with the beat, saved every 2 seconds, recovery after a crash
+- [ ] Clap test on the Chromebook: record claps on the beat and check they line up (only tested with a simulated mic so far)
+- [x] 3. Takes: loop record, best-of, punch in, double
+- [x] 4. Effects: gate, compressor, saturation, filter, chorus, delay, kick duck, Beat and Vocals sliders, meters, freeze
+- [x] 5. Separate exports: full song, instrumental, vocals only, every track in one zip
+- [x] 6. Changes over time: lines for volume, pan, filter, reverb and delay
+- [x] 7. Synth
+- [x] 8. Chop: pads, across the keys, backwards, repeat a part

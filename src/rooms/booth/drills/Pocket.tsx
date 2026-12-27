@@ -146,7 +146,7 @@ interface Ladder {
 export const fairWindow = (bpm: number, wanted: number): number => Math.min(wanted, Math.round((15000 / bpm) * 0.16))
 
 export function TempoLadder() {
-  const [setup, setSetup] = useSetup()
+  const [setup, setSetup] = useSetup([4, 8])
   const saved = useLiveQuery(async () => ((await db.kv.get('ladder'))?.value as Ladder | undefined) ?? null, [])
   const l: Ladder = saved ?? { bpm: Math.max(60, setup.bpm - 10), window: 25, best: 0, misses: 0 }
   const put = (p: Partial<Ladder>) => db.kv.put({ key: 'ladder', value: { ...l, ...p } })

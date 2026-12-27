@@ -46,6 +46,8 @@ export interface BeatOptions {
   muted?: (beat: number) => boolean
   /** Extra clicks marking a rhythm to copy, in beats. */
   cues?: number[]
+  /** Repeat the cues every this many bars. */
+  cueBars?: number
   user?: LoadedBeat | null
   /** Loop only part of the loaded audio (used for copying a flow by ear). */
   section?: { fromBar: number; bars: number }
@@ -60,8 +62,12 @@ export function startBeat(c: AudioContext, o: BeatOptions): { stop: () => void }
   const cueOut = c.createGain()
   cueOut.gain.value = 0.9
   cueOut.connect(c.destination)
+  // Clicks have their own way out, so stopping silences the ones already lined up.
+  const clickOut = c.createGain()
+  clickOut.gain.value = (o.volume ?? 0.8) / 0.8
+  clickOut.connect(c.destination)
   const spb = 60 / o.bpm
-  for (let i = o.countInBeats ?? 4; i > 0; i--) scheduleClick(c, o.t0 - i * spb, { accent: i === (o.countInBeats ?? 4), gain: 0.4 })
+  for (let i = o.countInBeats ?? 4; i > 0; i--) scheduleClick(c, o.t0 - i * spb, { accent: i === (o.countInBeats ?? 4), gain: 0.4, out: clickOut })
 
   let src: AudioBufferSourceNode | null = null
   if (o.user) {
@@ -84,11 +90,12 @@ export function startBeat(c: AudioContext, o: BeatOptions): { stop: () => void }
     while (bar < o.bars && o.t0 + (bar - 1) * 4 * spb < c.currentTime) {
       const at = (slot: number) => o.t0 + (bar * 4 + slot / 4) * spb
       const on = (slot: number) => !o.muted?.(bar * 4 + slot / 4)
-      if (o.kind === 'click') for (let b = 0; b < 4; b++) on(b * 4) && scheduleClick(c, at(b * 4), { accent: b === 0, gain: 0.4 })
+      if (o.kind === 'click') for (let b = 0; b < 4; b++) on(b * 4) && scheduleClick(c, at(b * 4), { accent: b === 0, gain: 0.4, out: clickOut })
       else if (o.kind in LOOPS)
         for (const [drum, slots] of Object.entries(LOOPS[o.kind as keyof typeof LOOPS]))
           for (const s of slots) if (on(s)) playDrum(c, drum as DrumId, at(s), 0.8, out)
-      for (const cue of o.cues ?? []) if (cue >= bar * 4 && cue < (bar + 1) * 4) playDrum(c, 'rim', o.t0 + cue * spb, 1, cueOut)
+      const round = o.cueBars ? Math.floor(bar / o.cueBars) * o.cueBars * 4 : 0
+      for (const q of o.cues ?? []) if (q + round >= bar * 4 && q + round < (bar + 1) * 4) playDrum(c, 'rim', o.t0 + (q + round) * spb, 1, cueOut)
       bar++
     }
   }
@@ -104,6 +111,7 @@ export function startBeat(c: AudioContext, o: BeatOptions): { stop: () => void }
       }
       out.disconnect()
       cueOut.disconnect()
+      clickOut.disconnect()
     },
   }
 }

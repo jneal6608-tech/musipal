@@ -4,6 +4,7 @@ import { NumberField } from '../../ui/NumberField'
 import { Term } from '../lessons/Term'
 import { useCalibration } from '../latency/latencyStore'
 import { LENSES, resetSettings, setLens, updateSettings, useSettings } from './settings'
+import { BackupCard } from './BackupCard'
 import './settings.css'
 
 export function SettingsPage() {
@@ -17,6 +18,8 @@ export function SettingsPage() {
         <h1>⚙️ Settings</h1>
         <p>Everything here is saved on this Chromebook.</p>
       </div>
+
+      <BackupCard />
 
       <div className="card">
         <h2>Lenses</h2>

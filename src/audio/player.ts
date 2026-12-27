@@ -26,6 +26,7 @@ export function usePlayer() {
   const [playing, setPlaying] = useState<string | null>(null)
   const stopRef = useRef<(() => void) | null>(null)
   const token = useRef(0)
+  const alive = useRef(true)
   const stop = useCallback(() => {
     token.current++
     stopRef.current?.()
@@ -34,6 +35,8 @@ export function usePlayer() {
   }, [])
   const play = useCallback(
     async (id: string, s: Sound) => {
+      // The page may have closed while the sound was being made.
+      if (!alive.current) return
       stop()
       const mine = token.current
       const c = await resumeAudio()
@@ -43,12 +46,13 @@ export function usePlayer() {
     },
     [stop],
   )
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
       token.current++
       stopRef.current?.()
-    },
-    [],
-  )
+    }
+  }, [])
   return { play, stop, playing }
 }

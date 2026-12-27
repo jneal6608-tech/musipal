@@ -8,6 +8,7 @@ import { Why } from '../../shell/lessons/Why'
 import { recordResult } from '../../shell/progress/progress'
 import { FeelingTags } from '../../shell/vault/FeelingTags'
 import { addVaultItem } from '../../shell/vault/vault'
+import { useSave } from '../../ui/useSave'
 import { DrillPage } from '../../ui/DrillPage'
 import { pick } from '../voice/patterns'
 
@@ -20,6 +21,7 @@ function KeepLoop({ source, feelings = [], onKept }: { source: string; feelings?
   const [title, setTitle] = useState('')
   const [tags, setTags] = useState<string[]>(feelings)
   const [kept, setKept] = useState(false)
+  const { save, saving, problem } = useSave()
   return (
     <div className="stack">
       <input
@@ -41,17 +43,20 @@ function KeepLoop({ source, feelings = [], onKept }: { source: string; feelings?
           <button
             type="button"
             className="primary"
-            disabled={kept || !title.trim()}
-            onClick={async () => {
-              await addVaultItem({ kind: 'loop', title, audio: file, fileName: file.name, feelings: tags, source })
-              setKept(true)
-              onKept?.()
-            }}
+            disabled={kept || saving || !title.trim()}
+            onClick={() =>
+              save(async () => {
+                await addVaultItem({ kind: 'loop', title, audio: file, fileName: file.name, feelings: tags, source })
+                setKept(true)
+                onKept?.()
+              })
+            }
           >
             {kept ? '✓ In your vault' : 'Save to vault'}
           </button>
         </div>
       )}
+      {problem}
     </div>
   )
 }

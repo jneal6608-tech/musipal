@@ -9,11 +9,12 @@ export interface Capture {
 
 /**
  * Record raw mic samples, time-stamped against the AudioContext clock.
+ * With `onChunk`, each piece is handed over as it arrives instead of being kept in memory.
  * Used where exact timing matters (latency calibration, and later pocket
  * and pitch analysis). For ordinary takes we use MediaRecorder instead,
  * which saves compressed audio and takes far less space.
  */
-export async function startCapture(c: AudioContext, stream: MediaStream): Promise<{ stop: () => Promise<Capture> }> {
+export async function startCapture(c: AudioContext, stream: MediaStream, onChunk?: (frame: number, data: Float32Array) => void): Promise<{ stop: () => Promise<Capture> }> {
   await loadCaptureWorklet(c)
   const source = c.createMediaStreamSource(stream)
   const node = new AudioWorkletNode(c, 'capture-processor', { numberOfInputs: 1, numberOfOutputs: 1 })
@@ -26,6 +27,7 @@ export async function startCapture(c: AudioContext, stream: MediaStream): Promis
   const done = new Promise<void>((r) => (resolveDone = r))
   node.port.onmessage = (e) => {
     if (e.data.done) resolveDone()
+    else if (onChunk) onChunk(e.data.frame, e.data.data)
     else chunks.push(e.data)
   }
 

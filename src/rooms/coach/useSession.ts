@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { RoomId } from '../../app/rooms'
 import { db } from '../../db/db'
-import { today } from '../voice/singer'
+import { today, useDay } from '../voice/singer'
 import { buildSession, finishedSteps, PRACTICE_ROOMS, type Session } from './plan'
 
 export interface SessionPrefs {
@@ -14,11 +14,12 @@ const read = async <T,>(key: string): Promise<T | undefined> => (await db.kv.get
 
 /** Today's session, if one has been made, and which steps are finished. */
 export function useToday() {
+  const day = useDay()
   return useLiveQuery(async () => {
     const [s, prefs, events, drills, last] = await Promise.all([read<Session>('session'), read<SessionPrefs>('sessionPrefs'), db.progress.orderBy('at').reverse().limit(200).toArray(), db.drills.toArray(), read<string[]>('sessionDays')])
-    const session = s?.day === today() ? s : null
+    const session = s?.day === day ? s : null
     return { session, finished: session ? finishedSteps(session, events, drills) : [], prefs: { ...DEFAULT_PREFS, ...prefs }, days: last ?? [] }
-  }, [])
+  }, [day])
 }
 
 export async function makeSession(prefs: SessionPrefs, salt = 0): Promise<void> {

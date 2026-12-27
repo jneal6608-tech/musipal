@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 
 /** Shows "ready to work offline" once, and "update available" when a new version is deployed. */
@@ -44,32 +44,36 @@ export function isInstalled(): boolean {
   return window.matchMedia('(display-mode: standalone)').matches
 }
 
+// Chrome offers this once per visit, so it is caught here, not in whichever page is open.
+let offer: BeforeInstallPromptEvent | null = null
+let installed = isInstalled()
+const watchers = new Set<() => void>()
+const changed = () => watchers.forEach((f) => f())
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault()
+  offer = e as BeforeInstallPromptEvent
+  changed()
+})
+window.addEventListener('appinstalled', () => {
+  installed = true
+  offer = null
+  changed()
+})
+const watch = (f: () => void) => {
+  watchers.add(f)
+  return () => void watchers.delete(f)
+}
+async function install(): Promise<void> {
+  const e = offer
+  // Each offer works once.
+  offer = null
+  changed()
+  await e?.prompt()
+}
+
 /** "Install app" button. Only appears when Chrome says MusicPal can be installed. */
-export function useInstallPrompt() {
-  const [evt, setEvt] = useState<BeforeInstallPromptEvent | null>(null)
-  const [installed, setInstalled] = useState(isInstalled())
-  useEffect(() => {
-    const onPrompt = (e: Event) => {
-      e.preventDefault()
-      setEvt(e as BeforeInstallPromptEvent)
-    }
-    const onInstalled = () => {
-      setInstalled(true)
-      setEvt(null)
-    }
-    window.addEventListener('beforeinstallprompt', onPrompt)
-    window.addEventListener('appinstalled', onInstalled)
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt)
-      window.removeEventListener('appinstalled', onInstalled)
-    }
-  }, [])
-  const install = evt
-    ? async () => {
-        await evt.prompt()
-        await evt.userChoice
-        setEvt(null)
-      }
-    : null
-  return { install, installed }
+export function useInstallPrompt(): { install: (() => Promise<void>) | null; installed: boolean } {
+  const evt = useSyncExternalStore(watch, () => offer)
+  const done = useSyncExternalStore(watch, () => installed)
+  return { install: evt && install, installed: done }
 }

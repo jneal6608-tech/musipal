@@ -75,8 +75,10 @@ export function playNote(c: BaseAudioContext, id: InstrumentId, midi: number, t:
     oscs.push(osc(c, 'sawtooth', f, t, end, 0.5, lp), osc(c, 'square', f, t, end, 0.25, lp, 5))
   }
   return {
-    stop: (at) => {
-      g.cancelScheduledValues(at)
+    stop: (when) => {
+      const at = Math.max(when, t)
+      // Fade from wherever the note has got to, so letting go early doesn't click.
+      g.cancelAndHoldAtTime(at)
       g.setTargetAtTime(0.0001, at, 0.02)
       for (const o of oscs) o.stop(at + 0.15)
     },

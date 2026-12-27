@@ -1,13 +1,23 @@
 /** Drum sounds built from scratch with oscillators and noise. No samples needed, so they work offline. */
 export type DrumId = 'kick' | 'snare' | 'clap' | 'hat' | 'openhat' | 'rim' | 'tom' | 'perc'
 
+/**
+ * The hiss inside snares, claps and hats. It looks random but is the same every time,
+ * so exporting a project twice gives the same sound (apart from Chrome's own rounding, far too small to hear).
+ */
 const noiseCache = new WeakMap<BaseAudioContext, AudioBuffer>()
 export function noise(c: BaseAudioContext): AudioBuffer {
   let b = noiseCache.get(c)
   if (!b) {
     b = c.createBuffer(1, c.sampleRate, c.sampleRate)
     const d = b.getChannelData(0)
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+    let s = 0x2f6e2b1
+    for (let i = 0; i < d.length; i++) {
+      s ^= s << 13
+      s ^= s >>> 17
+      s ^= s << 5
+      d[i] = s / 0x80000000
+    }
     noiseCache.set(c, b)
   }
   return b

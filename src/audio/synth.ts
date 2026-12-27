@@ -30,8 +30,8 @@ export function playTone(c: AudioContext, midi: number, when: number, dur: numbe
   })
   return {
     stop: (t = c.currentTime) => {
-      env.gain.cancelScheduledValues(t)
-      env.gain.setTargetAtTime(0, t, 0.02)
+      env.gain.cancelAndHoldAtTime(Math.max(t, when))
+      env.gain.setTargetAtTime(0, Math.max(t, when), 0.02)
       oscs.forEach((o) => o.stop(t + 0.15))
     },
   }
@@ -64,7 +64,7 @@ export function startDrone(c: AudioContext, midi: number, gain = 0.12, detune = 
   })
   return {
     stop: (t = c.currentTime) => {
-      master.gain.cancelScheduledValues(t)
+      master.gain.cancelAndHoldAtTime(t)
       master.gain.setTargetAtTime(0, t, 0.08)
       oscs.forEach((o) => o.stop(t + 0.6))
     },

@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../../../db/db'
 import { useDrill } from '../../../shell/difficulty'
 import { Term } from '../../../shell/lessons/Term'
 import { Why } from '../../../shell/lessons/Why'
 import { logDrill } from '../../../shell/progress/logDrill'
+import { useKept } from '../../../ui/useKept'
 import { DrillPage } from '../../../ui/DrillPage'
 import { tokens } from '../../../words/clarity'
 import { useTranscriber, type Heard } from '../../../words/asr'
@@ -122,8 +121,7 @@ export function WordDrops() {
   const [setup, setSetup] = useSetup()
   const s = useSession()
   const t = useTranscriber()
-  const own = useLiveQuery(async () => ((await db.kv.get('dropWords'))?.value as string | undefined) ?? '', [], '')
-  const [draft, setDraft] = useState<string | null>(null)
+  const [own, setOwn] = useKept('dropWords', '')
   const [useOwn, setUseOwn] = useState(true)
   const [bars, setBars] = useState(16)
   const [every, setEvery] = useState(4)
@@ -131,7 +129,7 @@ export function WordDrops() {
   const [now, setNow] = useState<{ word: string; left: number } | null>(null)
   const [r, setR] = useState<SessionResult | null>(null)
   const [heard, setHeard] = useState<Heard | null>(null)
-  const mine = (draft ?? own).split(/[\n,]+/).map((w) => w.trim()).filter(Boolean)
+  const mine = own.split(/[\n,]+/).map((w) => w.trim()).filter(Boolean)
   const busy = s.phase !== 'idle' || t.phase !== 'idle'
   const { getBeat } = s
 
@@ -152,11 +150,15 @@ export function WordDrops() {
   }, [s.phase, drops, every, getBeat])
 
   async function go() {
-    const pool = [...(useOwn && mine.length ? mine : DROP_WORDS)]
+    const pool = [...new Set(useOwn && mine.length ? mine : DROP_WORDS)]
     const n = Math.ceil(bars / every)
     const list: string[] = []
+    // Like drawing from a bag: every word comes up once before any repeats.
+    let bag: string[] = []
     while (list.length < n) {
-      const w = pick(pool.filter((x) => !list.includes(x) || pool.length < n))
+      if (!bag.length) bag = [...pool]
+      const w = pick(bag)
+      bag = bag.filter((x) => x !== w)
       list.push(w)
     }
     setDrops(list)
@@ -227,9 +229,8 @@ export function WordDrops() {
             Words from your own life: places, objects, people. One per line.
             <textarea
               rows={4}
-              value={draft ?? own}
-              onChange={(e) => setDraft(e.target.value)}
-              onBlur={() => draft !== null && db.kv.put({ key: 'dropWords', value: draft }).then(() => setDraft(null))}
+              value={own}
+              onChange={(e) => setOwn(e.target.value)}
             />
           </label>
         </details>
@@ -294,7 +295,7 @@ export function ConstraintCards() {
   const { book } = useWordBook()
   const [card, setCard] = useState<Constraint | null>(null)
   const [text, setText] = useState('')
-  const [setup, setSetup] = useSetup()
+  const [setup, setSetup] = useSetup([4, 8, 16])
   const s = useSession()
   const [r, setR] = useState<SessionResult | null>(null)
   const busy = s.phase !== 'idle'

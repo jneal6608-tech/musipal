@@ -10,7 +10,7 @@ import { useSession, type SessionResult } from '../session'
 import { AsrBox, SchemeView, TakePicker, useWordBook } from './parts'
 
 export function Clarity() {
-  const [setup, setSetup] = useSetup()
+  const [setup, setSetup] = useSetup([2, 4, 8, 16])
   const { book } = useWordBook()
   const s = useSession()
   const t = useTranscriber()
@@ -75,6 +75,7 @@ export function Clarity() {
               className="primary"
               disabled={busy || !lyrics.trim()}
               onClick={async () => {
+                setRes(null)
                 const x = await s.run(setup)
                 if (!x) return
                 setR(x)
@@ -124,10 +125,15 @@ export function Clarity() {
               <summary>Everything it heard</summary>
               <p>{res.heard || 'Nothing.'}</p>
             </details>
-            {r && (
-              <div style={{ marginTop: '0.6rem' }}>
-                <SessionActions r={r} drill="clarity" results={{ 'words heard %': Math.round(res.ratio * 100) }} />
-              </div>
+          </div>
+        )}
+        {r && !busy && (
+          <div style={{ marginTop: '0.6rem' }}>
+            <SessionActions r={r} drill="clarity" results={res ? { 'words heard %': Math.round(res.ratio * 100) } : undefined} />
+            {!res && (
+              <button type="button" style={{ marginTop: '0.6rem' }} disabled={!lyrics.trim()} onClick={() => check(r.voice, r.sampleRate)}>
+                Check this recording again
+              </button>
             )}
           </div>
         )}

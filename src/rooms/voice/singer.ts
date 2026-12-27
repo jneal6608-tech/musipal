@@ -48,7 +48,24 @@ export const today = (): string => {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
-export const useVoiceCareMinutes = (): number => useLiveQuery(async () => ((await db.voiceCare.get(today()))?.ms ?? 0) / 60000, [], 0)
+/** Today's date, which moves on by itself if the app is left open overnight. */
+export function useDay(): string {
+  const [day, setDay] = useState(today)
+  useEffect(() => {
+    const check = () => setDay(today())
+    const timer = window.setInterval(check, 60_000)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [])
+  return day
+}
+export const useVoiceCareMinutes = (): number => {
+  const day = useDay()
+  return useLiveQuery(async () => ((await db.voiceCare.get(day))?.ms ?? 0) / 60000, [day], 0)
+}
 
 async function addVoiceCare(ms: number): Promise<void> {
   if (ms < 100) return
@@ -83,7 +100,16 @@ export class PitchTracker {
     const an = c.createAnalyser()
     an.fftSize = WINDOW
     this.source.connect(an)
-    if (record) this.cap = await startCapture(c, stream)
+    if (record) {
+      const cap = await startCapture(c, stream)
+      if (this.closed) {
+        void cap.stop()
+        this.source.disconnect()
+        stopStream(stream)
+        throw new Error('closed')
+      }
+      this.cap = cap
+    }
     const buf = new Float32Array(WINDOW)
     const half = WINDOW / c.sampleRate / 2
     this.timer = window.setInterval(() => {

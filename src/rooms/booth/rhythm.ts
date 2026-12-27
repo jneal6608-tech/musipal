@@ -214,3 +214,6 @@ export function makeBar(kind: GridKind, density = 6, rnd: () => number = Math.ra
 }
 
 export const repeatBars = (bar: number[], bars: number, from = 0): number[] => Array.from({ length: bars }, (_, b) => bar.map((p) => p + (from + b) * 4)).flat()
+
+/** How far off a syllable may land, in ms. Never wider than just under half a slot, or a neighbouring slot would count as a hit. */
+export const tolerance = (bpm: number, level = 0): number => Math.min(80 - level * 4, (15000 / bpm) * 0.48)

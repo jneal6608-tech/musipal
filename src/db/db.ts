@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { RoomTag } from '../app/rooms'
-import type { Project } from '../rooms/studio/lab/project'
+import type { Project, Synth } from '../rooms/studio/lab/project'
 
 /**
  * Everything MusicPal saves lives in this database, inside Chrome on this
@@ -164,6 +164,37 @@ export interface UserBeat {
   downbeat: number
 }
 
+/** A vocal recording that is still running, or was cut off by a crash. */
+export interface Recording {
+  id?: number
+  project: number
+  track: string
+  at: number
+  rate: number
+  /** Audio-clock time of the first sample, in seconds. */
+  started: number
+  /** Seconds between the music being scheduled and the voice arriving. */
+  delay: number
+  /** First moment wanted, in 16ths from the top of the song, and how many are wanted (null = until stopped). */
+  from: number
+  slots: number | null
+  bpm: number
+  /** Audio-clock time at which `from` was reached, once per pass. */
+  passes: number[]
+}
+export interface Piece {
+  id?: number
+  rec: number
+  data: ArrayBuffer
+}
+/** A synth sound the user made and named. */
+export interface SavedSound {
+  id?: number
+  name: string
+  at: number
+  synth: Synth
+}
+
 class MusicPalDB extends Dexie {
   blobs!: EntityTable<StoredBlob, 'id'>
   takes!: EntityTable<Take, 'id'>
@@ -180,6 +211,9 @@ class MusicPalDB extends Dexie {
   spaced!: EntityTable<SpacedItem, 'id'>
   beats!: EntityTable<UserBeat, 'id'>
   projects!: EntityTable<Project, 'id'>
+  recordings!: EntityTable<Recording, 'id'>
+  pieces!: EntityTable<Piece, 'id'>
+  sounds!: EntityTable<SavedSound, 'id'>
 
   constructor() {
     super('musicpal')
@@ -203,6 +237,8 @@ class MusicPalDB extends Dexie {
     })
     // Production lab projects.
     this.version(3).stores({ projects: '++id, updatedAt' })
+    // Vocals being recorded (saved a piece at a time) and the user's own synth sounds.
+    this.version(4).stores({ recordings: '++id, project', pieces: '++id, rec', sounds: '++id, at' })
   }
 }
 
@@ -211,6 +247,9 @@ export const db = new MusicPalDB()
 export async function getBlob(id: number): Promise<Blob | undefined> {
   return (await db.blobs.get(id))?.blob
 }
+
+/** True when saving failed because the computer has no room left. */
+export const isFull = (e: unknown): boolean => /quota/i.test(e instanceof Error ? `${e.name} ${e.message}` : String(e))
 
 /** Ask Chrome to keep MusicPal's data even when disk space runs low. */
 export async function requestPersistentStorage(): Promise<boolean> {

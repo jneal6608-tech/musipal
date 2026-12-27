@@ -42,7 +42,7 @@ export async function deleteTake(take: Take): Promise<void> {
   })
 }
 
-function extFor(mime: string): string {
+export function extFor(mime: string): string {
   if (mime.includes('webm')) return 'webm'
   if (mime.includes('ogg')) return 'ogg'
   if (mime.includes('mp4')) return 'm4a'
