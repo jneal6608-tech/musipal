@@ -374,7 +374,7 @@ export function readProject(x: unknown): Project | null {
     isObject(x) &&
     typeof x.name === 'string' &&
     num(x.bpm, 20, 400) &&
-    all(x.tracks, (t) => typeof t.id === 'string' && typeof t.name === 'string' && ['drums', 'notes', 'sample', 'vocal'].includes(t.kind as string) && (t.fx === undefined || all(t.fx, (f) => FX_TYPES.includes(f.type as FxType) && isObject(f.v) && Object.values(f.v).every((v) => num(v, -1e5, 1e5)))) && (t.kind !== 'sample' || (isObject(t.sample) && num(t.sample.audioId, 1, Infinity)))) &&
+    all(x.tracks, (t) => typeof t.id === 'string' && typeof t.name === 'string' && ['drums', 'notes', 'sample', 'vocal'].includes(t.kind as string) && (t.fx === undefined || all(t.fx, (f) => FX_TYPES.includes(f.type as FxType) && isObject(f.v) && Object.values(f.v).every((v) => num(v, -1e5, 1e5)))) && (t.kind !== 'sample' || (isObject(t.sample) && num(t.sample.audioId, -1, Infinity)))) &&
     all(x.patterns, (p) => typeof p.id === 'string' && typeof p.name === 'string' && num(p.bars, 1, 64) && isObject(p.clips) && Object.values(p.clips).every(clip)) &&
     (x.patterns as unknown[]).length > 0 &&
     all(x.song, (b) => typeof b.id === 'string' && typeof b.pattern === 'string' && num(b.times, 1, 256)) &&

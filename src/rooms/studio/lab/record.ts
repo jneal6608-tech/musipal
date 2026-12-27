@@ -90,6 +90,8 @@ export class VocalRecorder {
   private writes: Promise<unknown> = Promise.resolve()
   private stopped: Promise<void> | null = null
   private delay = 0
+  /** Stop was pressed, perhaps before the mic had even opened. */
+  private over = false
 
   constructor(player: LabPlayer) {
     this.player = player
@@ -100,11 +102,14 @@ export class VocalRecorder {
     const c = await resumeAudio()
     // Loading this restarts Chrome's sound output the first time, so it comes before the mic opens.
     await loadCaptureWorklet(c)
+    if (this.over) return
     this.stream = await openMic()
+    if (this.over) return stopStream(this.stream)
     this.rate = c.sampleRate
     this.delay = (await getLatencyOffsetMs()) / 1000 + (p.limiter ? LOOKAHEAD : 0)
     const row: Recording = { project: p.id!, track: plan.track, at: Date.now(), rate: this.rate, started: 0, delay: this.delay, from, slots: to === null ? null : to - from, bpm: p.bpm, passes: [] }
     this.id = (await db.recordings.add(row)) as number
+    if (this.over) return this.abandon()
     const update = (part: Partial<Recording>) => (this.writes = this.writes.then(() => db.recordings.update(this.id, part)))
     let first = true
     this.capture = await startCapture(c, this.stream, (frame, data) => {
@@ -118,6 +123,7 @@ export class VocalRecorder {
       this.held += data.length
       if (this.held >= SAVE_EVERY * this.rate) this.write()
     })
+    if (this.over) return this.abandon()
     // Unplugging the mic ends the recording and keeps what there is.
     this.stream.getAudioTracks()[0]?.addEventListener('ended', () => this.onDone?.())
 
@@ -141,6 +147,13 @@ export class VocalRecorder {
       countIn: Math.round((16 - lead) / 4),
       hush: { track: plan.track, from: from * stepOf(p), to: loop || to === null ? Infinity : to * stepOf(p) },
     })
+  }
+
+  private async abandon(): Promise<void> {
+    await this.capture?.stop()
+    stopStream(this.stream)
+    await this.writes.catch(() => {})
+    await discardRecording(this.id)
   }
 
   /** Loudest moment since the last time this was asked, for the meter. */
@@ -168,6 +181,7 @@ export class VocalRecorder {
 
   /** Stop the mic and make sure everything is on disk. Safe to call twice. */
   stop(): Promise<void> {
+    this.over = true
     this.stopped ??= (async () => {
       this.player.onSlot = null
       this.player.stop()

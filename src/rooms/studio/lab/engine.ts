@@ -7,7 +7,7 @@ import { getBlob } from '../../../db/db'
 import { loadFx, ringOut } from './fx'
 import { isWide, Mixer, type Channel } from './mixer'
 import { audible, clipOf, LANE, PLAIN, secondsOf, slotsOf, timeline, totalSlots, type Clip, type Hit, type Pattern, type Project, type Region, type Sample, type Section, type Track } from './project'
-import { blockStarts, segments, songSlots, startOf, stepOf } from './regions'
+import { blockStarts, hasLine, points, segments, songSlots, startOf, stepOf } from './regions'
 
 export type Buffers = Map<number, AudioBuffer>
 type What = { pattern: string } | 'song'
@@ -25,7 +25,8 @@ function needed(p: Project, what: What, only?: Set<string>): Set<number> {
   }
   if (what === 'song') {
     const starts = blockStarts(p)
-    for (const r of p.regions) if (want(r.track) && !r.mute && startOf(p, r, starts) !== null) for (const g of segments(r)) out.add(g.take.audioId)
+    const frozen = new Set(only ? [] : p.tracks.filter((t) => isFrozen(p, t)).map((t) => t.id))
+    for (const r of p.regions) if (want(r.track) && !frozen.has(r.track) && !r.mute && startOf(p, r, starts) !== null) for (const g of segments(r)) out.add(g.take.audioId)
   }
   return out
 }
@@ -159,9 +160,11 @@ export interface Hush {
 function longSounds(p: Project, frozen: boolean, hush: Hush | null = null): Long[] {
   const starts = blockStarts(p)
   const out: Long[] = []
+  const ice = new Set(frozen ? p.tracks.filter((t) => isFrozen(p, t)).map((t) => t.id) : [])
   for (const r of p.regions) {
     const s = startOf(p, r, starts)
-    if (s === null || r.mute) continue
+    // A frozen track's recordings are already inside its frozen audio.
+    if (s === null || r.mute || ice.has(r.track)) continue
     segments(r).forEach((g, i) => out.push({ key: `${r.id}/${i}`, track: r.track, audioId: g.take.audioId, from: s + g.from, to: s + g.to, offset: g.take.offset + g.from, region: r, span: [s, s + r.length] }))
   }
   if (frozen) for (const t of p.tracks) if (isFrozen(p, t)) out.push({ key: `frozen/${t.id}`, track: t.id, audioId: t.frozen!.audioId, from: 0, to: Infinity, offset: 0, region: null, span: [0, Infinity] })
@@ -175,8 +178,18 @@ function longSounds(p: Project, frozen: boolean, hush: Hush | null = null): Long
     return cuts
   })
 }
+interface Voice {
+  stop: (at: number) => void
+  /** Where it plays from. If this changes, it has to be restarted. */
+  place: string
+  /** Its volume and fades, which can change while it plays. */
+  shape: string
+  reshape: (x: Long, now: number) => void
+}
+const placeOf = (x: Long, bpm: number) => [bpm, x.track, x.audioId, x.from, x.to, x.offset].join()
+const shapeOf = (x: Long) => (x.region ? [x.region.gain, x.region.fadeIn, x.region.fadeOut, ...x.span].join() : '')
 /** Start one long sound. `zero` is when the top of the song would have been. Starting late starts part-way in. */
-function playLong(c: BaseAudioContext, mix: Mixer, x: Long, zero: number, now: number, buffers: Buffers): { stop: (at: number) => void } | null {
+function playLong(c: BaseAudioContext, mix: Mixer, x: Long, zero: number, now: number, buffers: Buffers, bpm = 0): Voice | null {
   const ch = mix.channel(x.track)
   const buf = buffers.get(x.audioId)
   if (!ch || !buf) return null
@@ -189,6 +202,7 @@ function playLong(c: BaseAudioContext, mix: Mixer, x: Long, zero: number, now: n
   const g = c.createGain()
   const at = zero + begin
   let node: AudioNode = src.connect(g)
+  let reshape: Voice['reshape'] = () => {}
   if (x.region) {
     g.gain.setValueAtTime(0, at)
     g.gain.linearRampToValueAtTime(1, at + JOIN)
@@ -196,21 +210,36 @@ function playLong(c: BaseAudioContext, mix: Mixer, x: Long, zero: number, now: n
       g.gain.setValueAtTime(1, zero + x.to)
       g.gain.linearRampToValueAtTime(0, zero + x.to + JOIN)
     }
-    const r = x.region
-    const [a, b] = x.span
-    const squeeze = Math.min(1, r.length / Math.max(1e-6, r.fadeIn + r.fadeOut))
-    const [fi, fo] = [r.fadeIn * squeeze, r.fadeOut * squeeze]
-    const height = (t: number) => r.gain * Math.min(1, fi ? Math.max(0, (t - a) / fi) : 1, fo ? Math.max(0, (b - t) / fo) : 1)
     const shape = c.createGain()
-    shape.gain.setValueAtTime(height(begin), at)
-    for (const t of [a + fi, b - fo, b]) if (t > begin && t <= last) shape.gain.linearRampToValueAtTime(height(t), zero + t)
+    const lay = ({ region: r, span: [a, b] }: Long, t0: number) => {
+      const squeeze = Math.min(1, r!.length / Math.max(1e-6, r!.fadeIn + r!.fadeOut))
+      const [fi, fo] = [r!.fadeIn * squeeze, r!.fadeOut * squeeze]
+      const height = (t: number) => r!.gain * Math.min(1, fi ? Math.max(0, (t - a) / fi) : 1, fo ? Math.max(0, (b - t) / fo) : 1)
+      if (t0 === begin) shape.gain.setValueAtTime(height(t0), at)
+      else shape.gain.linearRampToValueAtTime(height(t0), zero + t0)
+      for (const t of [a + fi, b - fo, b]) if (t > t0 && t <= last) shape.gain.linearRampToValueAtTime(height(t), zero + t)
+    }
+    lay(x, begin)
+    reshape = (y, t) => {
+      // Not heard yet: start over. Already playing: glide to the new volume, so it doesn't click.
+      if (t <= at) {
+        shape.gain.cancelScheduledValues(0)
+        lay(y, begin)
+      } else {
+        shape.gain.cancelAndHoldAtTime(t)
+        lay(y, t - zero + 0.02)
+      }
+    }
     node = node.connect(shape)
   }
   node.connect(x.region ? ch.input : ch.after)
   src.start(at, begin - x.from + x.offset, last - begin)
   return {
+    place: placeOf(x, bpm),
+    shape: shapeOf(x),
+    reshape,
     stop: (t) => {
-      g.gain.cancelScheduledValues(t)
+      g.gain.cancelAndHoldAtTime(t)
       g.gain.setTargetAtTime(0, t, 0.003)
       src.stop(t + 0.03)
     },
@@ -223,14 +252,16 @@ export function freezeKey(p: Project, id: string): string {
   if (!t) return ''
   const { inst, synth, lanes, sample, fx } = t
   const used = new Set(p.song.map((b) => b.pattern))
+  const starts = blockStarts(p)
   return JSON.stringify([
     [inst, synth, lanes, sample, fx],
     p.bpm,
     p.swing,
     p.song.map((b) => [b.pattern, b.times, b.muted.includes(id)]),
     p.patterns.filter((x) => used.has(x.id)).map((x) => [x.id, x.bars, clipOf(x, id)]),
-    p.regions.filter((r) => r.track === id),
-    p.auto.filter((a) => a.track === id && (a.param === 'filter' || a.param === 'delay')),
+    // With the place each one ends up at, because swapping two blocks that look the same moves them.
+    p.regions.filter((r) => r.track === id).map((r) => [r, startOf(p, r, starts)]),
+    p.auto.filter((a) => a.track === id && (a.param === 'filter' || a.param === 'delay')).map((a) => [a.param, points(p, a, starts)]),
   ])
 }
 const checked = new WeakMap<Project, Map<string, boolean>>()
@@ -273,8 +304,9 @@ export class LabPlayer {
   private c: AudioContext | null = null
   private project: Project
   private what: What = 'song'
-  private long = new Map<string, { stop: (at: number) => void }>()
+  private long = new Map<string, Voice>()
   private hush: Hush | null = null
+  private clicks: GainNode | null = null
   click = false
   playing = false
   onEnd: (() => void) | null = null
@@ -290,10 +322,19 @@ export class LabPlayer {
     const old = this.project
     this.project = p
     this.mix?.sync(p)
-    // If any recording moved, restart them all part-way through, where they should be now.
-    if (this.playing && this.what === 'song' && (old.regions !== p.regions || old.song !== p.song || old.patterns !== p.patterns || old.bpm !== p.bpm || old.tracks !== p.tracks)) {
-      const shape = (x: Project) => JSON.stringify([x.regions, [...blockStarts(x)], x.bpm, x.tracks.map((t) => isFrozen(x, t))])
-      if (shape(old) !== shape(p)) this.cutLong(this.c!.currentTime)
+    if (this.playing && this.what === 'song' && this.c && (old.regions !== p.regions || old.song !== p.song || old.patterns !== p.patterns || old.bpm !== p.bpm || old.tracks !== p.tracks || old.auto !== p.auto)) {
+      // Recordings that moved are stopped here, and start again where they should be now. The rest play on.
+      const now = new Map(longSounds(p, true, this.hush).map((x) => [x.key, x]))
+      for (const [key, v] of this.long) {
+        const x = now.get(key)
+        if (!x || placeOf(x, p.bpm) !== v.place) {
+          v.stop(this.c.currentTime)
+          this.long.delete(key)
+        } else if (shapeOf(x) !== v.shape) {
+          v.reshape(x, this.c.currentTime)
+          v.shape = shapeOf(x)
+        }
+      }
     }
     if (this.c) void loadBuffers(this.c, needed(p, this.what), this.buffers)
   }
@@ -324,12 +365,14 @@ export class LabPlayer {
     const run = ++this.run
     const { c, mix } = await this.ready()
     if (run !== this.run) return
+    const clicks = (this.clicks = c.createGain())
+    clicks.connect(c.destination)
     let slot = what === 'song' ? (opts.at ?? 0) : 0
     let at = c.currentTime + 0.1
     // The limiter holds the music back a touch, so the click waits with it.
     const late = () => (this.project.limiter ? LOOKAHEAD : 0)
     for (let k = 0; k < (opts.countIn ?? 0); k++) {
-      scheduleClick(c, at + late(), { accent: k % 4 === 0, gain: 0.5 })
+      scheduleClick(c, at + late(), { accent: k % 4 === 0, gain: 0.5, out: clicks })
       at += 4 * stepOf(this.project)
     }
     const tick = () => {
@@ -345,7 +388,7 @@ export class LabPlayer {
         const total = song ? songSlots(p) : totalSlots(t)
         if (song && !opts.loop && slot >= total && !this.onSlot) {
           // Let the last sounds ring out before stopping.
-          if (c.currentTime > at + 0.6) {
+          if (c.currentTime > at + tailOf(p)) {
             this.stop()
             this.onEnd?.()
           }
@@ -359,7 +402,7 @@ export class LabPlayer {
           const zero = at - s * step
           for (const x of longSounds(p, true, this.hush)) {
             if (this.long.has(x.key) || x.from >= (s + 1) * step || x.to <= s * step) continue
-            const v = playLong(c, mix, x, zero, Math.max(at, c.currentTime + 0.005), this.buffers)
+            const v = playLong(c, mix, x, zero, Math.max(at, c.currentTime + 0.005), this.buffers, p.bpm)
             if (v) this.long.set(x.key, v)
           }
         }
@@ -370,7 +413,7 @@ export class LabPlayer {
             if (ch && audible(p, tr, sec.muted) && !(song && isFrozen(p, tr))) playClip(c, ch, p, tr, clipOf(sec.pattern, tr.id), local, at, this.buffers)
           }
         }
-        if (this.click && s % 4 === 0) scheduleClick(c, at + late(), { accent: local % 16 === 0, gain: 0.35 })
+        if (this.click && s % 4 === 0) scheduleClick(c, at + late(), { accent: local % 16 === 0, gain: 0.35, out: clicks })
         this.queue.push({ time: at, local, pattern: sec?.pattern.id ?? '', block: sec?.block ?? null, slot: s })
         if (this.queue.length > 64) this.queue.splice(0, 32)
         if (song) this.onSlot?.(s, at)
@@ -389,6 +432,8 @@ export class LabPlayer {
     this.queue = []
     this.long.clear()
     this.hush = null
+    this.clicks?.disconnect()
+    this.clicks = null
     // Throwing the mixer away silences everything already scheduled.
     this.mix?.close()
     this.mix = null
@@ -400,7 +445,8 @@ export class LabPlayer {
     const now = this.c.currentTime - (this.c.outputLatency || 0)
     let hit: Position | null = null
     for (const q of this.queue) if (q.time <= now) hit = q
-    return hit && { ...hit, exact: hit.local + (now - hit.time) / stepOf(this.project) }
+    // It stays at the end while the last sounds ring out.
+    return hit && { ...hit, exact: hit.local + Math.min(1, (now - hit.time) / stepOf(this.project)) }
   }
   /** The loudest moment just now, for a track or (without an id) the whole song. 1 = the ceiling. */
   level(track?: string): number {
@@ -440,6 +486,8 @@ export class LabPlayer {
 const LEAD = 0.1
 const RATE = 44100
 const TAIL = 2.5
+/** How long the song rings on after its last 16th. */
+const tailOf = (p: Project) => Math.min(12, Math.max(TAIL, ...p.tracks.map((x) => TAIL * 0.6 + ringOut(x.fx, p.bpm, hasLine(p, x.id, 'delay')))))
 
 /**
  * One track's part of one pattern, before the mixer. Drums and chords use a lot of
@@ -478,7 +526,7 @@ export async function renderProject(p: Project, what: What, o: RenderOptions = {
   const secs = song ? songSlots(p) * step : secondsOf(p, t)
   const only = o.freeze ? new Set([o.freeze]) : o.only ? new Set(o.only) : undefined
   // Every file has the same length, whichever tracks are in it.
-  const tail = Math.min(12, Math.max(TAIL, ...p.tracks.map((x) => TAIL * 0.6 + ringOut(x.fx, p.bpm, p.auto.some((a) => a.track === x.id && a.param === 'delay')))))
+  const tail = tailOf(p)
   const limited = p.limiter && (!only || !!o.finish)
   const skip = Math.round((LEAD + (limited ? LOOKAHEAD : 0)) * RATE)
   const wanted = p.tracks.filter((x) => !only || only.has(x.id))

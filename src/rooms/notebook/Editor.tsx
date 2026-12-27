@@ -8,7 +8,7 @@ import { recordResult } from '../../shell/progress/progress'
 import { setLens, useLens } from '../../shell/settings/settings'
 import { addVaultItem } from '../../shell/vault/vault'
 import { DrillPage } from '../../ui/DrillPage'
-import { crutchWords, feelLens, findWords, SENSES, sensesUsed, stem, words, type Sense } from './text'
+import { crutchWords, feelLens, findWords, key, SENSES, sensesUsed, words, type Sense } from './text'
 import './notebook.css'
 
 export const WEEK = 7 * 86400_000
@@ -237,9 +237,9 @@ function Lenses({ text, all, draftId }: { text: string; all: Draft[]; draftId: n
   const senses = useLens('notebook.senses')
   const mine = useMemo(() => {
     if (!crutch) return []
-    const inHere = new Set(words(text).map(stem))
+    const inHere = new Set(words(text).map(key))
     return crutchWords(all.map((d) => (d.id === draftId ? { ...d, text } : d)))
-      .filter((c) => c.drafts > 1 && inHere.has(stem(c.word)))
+      .filter((c) => c.drafts > 1 && inHere.has(key(c.word)))
       .slice(0, 12)
   }, [crutch, text, all, draftId])
   const lines = useMemo(() => (feel ? feelLens(text) : []), [feel, text])

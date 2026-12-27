@@ -1,19 +1,15 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type ReactNode } from 'react'
 import { playDrum } from '../../../audio/drums'
-import { db } from '../../../db/db'
 import { useDrill } from '../../../shell/difficulty'
 import { Term } from '../../../shell/lessons/Term'
 import { Why } from '../../../shell/lessons/Why'
 import { logDrill } from '../../../shell/progress/logDrill'
 import { DrillPage, type DrillLesson } from '../../../ui/DrillPage'
+import { useKept } from '../../../ui/useKept'
 import { pick } from '../../voice/patterns'
 import { BeatLight, BeatPicker, CalGate, FlowMap, SessionActions, useSetup } from '../parts'
-import { GRIDS, makeBar, matchPattern, repeatBars, type GridKind, type PatternMatch } from '../rhythm'
+import { GRIDS, makeBar, matchPattern, repeatBars, tolerance, type GridKind, type PatternMatch } from '../rhythm'
 import { useSession, type SessionResult } from '../session'
-
-/** Never wider than just under half a slot, or a neighbouring slot would count as a hit. */
-const tolerance = (bpm: number, level = 0) => Math.min(80 - level * 4, (15000 / bpm) * 0.48)
 
 const demoBar = (c: AudioContext, bar: number[], spb = 0.62) => {
   const t = c.currentTime + 0.1
@@ -111,18 +107,16 @@ export function FlowFill() {
 
 /** The user's own bars, kept on this device and only ever shown back to them. */
 function OwnBars({ disabled }: { disabled: boolean }) {
-  const text = useLiveQuery(async () => ((await db.kv.get('transplantBars'))?.value as string | undefined) ?? '', [], '')
-  const [draft, setDraft] = useState<string | null>(null)
+  const [text, setText] = useKept('transplantBars', '')
   return (
     <label className="stack">
       Your 4 bars (words you already wrote)
       <textarea
         rows={4}
-        value={draft ?? text}
+        value={text}
         disabled={disabled}
         placeholder="One bar per line"
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={() => draft !== null && db.kv.put({ key: 'transplantBars', value: draft }).then(() => setDraft(null))}
+        onChange={(e) => setText(e.target.value)}
       />
     </label>
   )

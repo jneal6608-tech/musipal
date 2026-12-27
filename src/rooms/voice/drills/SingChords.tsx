@@ -24,7 +24,14 @@ export function SingChords() {
   const [err, setErr] = useState('')
   const stopRef = useRef<(() => void) | null>(null)
   const { stop: stopSinger } = s
-  useEffect(() => () => stopRef.current?.(), [])
+  const turn = useRef(0)
+  useEffect(
+    () => () => {
+      turn.current++
+      stopRef.current?.()
+    },
+    [],
+  )
 
   const tempo = bpm ?? settings.defaultBpm
   const tapped = nameChord(keys)
@@ -47,8 +54,11 @@ export function SingChords() {
       stopRef.current?.()
       return
     }
+    const mine = ++turn.current
     const { c } = await s.start().catch(() => ({ c: null }))
     const ctx = c ?? (await resumeAudio())
+    // Left the page or pressed again while the mic was opening.
+    if (mine !== turn.current) return
     const bar = 240 / tempo
     const voices: Voice[] = []
     let next = ctx.currentTime + 0.2

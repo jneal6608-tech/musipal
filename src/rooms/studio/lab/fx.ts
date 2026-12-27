@@ -96,7 +96,11 @@ const loaded = new WeakMap<BaseAudioContext, Promise<void>>()
 /** The compressor and gate have to be fetched once for every audio context. */
 export function loadFx(c: BaseAudioContext): Promise<void> {
   let p = loaded.get(c)
-  if (!p) loaded.set(c, (p = c.audioWorklet.addModule(`${import.meta.env.BASE_URL}worklets/dynamics-processor.js`)))
+  if (!p) {
+    loaded.set(c, (p = c.audioWorklet.addModule(`${import.meta.env.BASE_URL}worklets/dynamics-processor.js`)))
+    // If it couldn't be fetched, the next try starts over.
+    p.catch(() => loaded.delete(c))
+  }
   return p
 }
 
@@ -138,7 +142,11 @@ export function buildFx(c: BaseAudioContext, type: FxType, wide: boolean): FxNod
           p('makeup').value = val(f, 'makeup')
         }
       },
-      close: () => n.disconnect(),
+      close: () => {
+        // Chrome keeps running these until they are told to finish.
+        n.port.postMessage('close')
+        n.disconnect()
+      },
     }
   }
   if (type === 'drive') {

@@ -5,6 +5,7 @@ import { encodeWav } from '../../audio/wav'
 import { saveTake } from '../../shell/recorder/takes'
 import type { Take } from '../../db/db'
 import type { RoomTag } from '../../app/rooms'
+import { useSave } from '../../ui/useSave'
 import type { Reading } from './scoring'
 import './voice.css'
 
@@ -91,21 +92,28 @@ export function SaveTakeButton({
   results?: Take['results']
 }) {
   const [saved, setSaved] = useState(false)
+  const { save, saving, problem } = useSave()
   useEffect(() => setSaved(false), [capture])
   if (!capture || !capture.samples.length) return null
   return saved ? (
     <span className="good">✓ Saved to Takes</span>
   ) : (
-    <button
-      type="button"
-      onClick={async () => {
-        const blob = encodeWav(capture.samples, capture.sampleRate)
-        await saveTake({ blob, mimeType: 'audio/wav', durationMs: (capture.samples.length / capture.sampleRate) * 1000 }, { room, drill, bpm, results })
-        setSaved(true)
-      }}
-    >
-      Save take
-    </button>
+    <>
+      <button
+        type="button"
+        disabled={saving}
+        onClick={() =>
+          save(async () => {
+            const blob = encodeWav(capture.samples, capture.sampleRate)
+            await saveTake({ blob, mimeType: 'audio/wav', durationMs: (capture.samples.length / capture.sampleRate) * 1000 }, { room, drill, bpm, results })
+            setSaved(true)
+          })
+        }
+      >
+        Save take
+      </button>
+      {problem}
+    </>
   )
 }
 

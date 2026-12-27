@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { sleep } from '../../../audio/engine'
 import { noteName } from '../../../audio/notes'
-import { playTone } from '../../../audio/synth'
+import { playTone, type Voice } from '../../../audio/synth'
 import type { Capture } from '../../../audio/capture'
 import { setLevel, useDrill } from '../../../shell/difficulty'
 import { Term } from '../../../shell/lessons/Term'
@@ -31,6 +31,16 @@ export function PitchLane() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const live = useRef<{ notes: TargetNote[]; tracker: PitchTracker; c: AudioContext; vis: number } | null>(null)
 
+  const guides = useRef<Voice[]>([])
+  // Leaving part-way through isn't an attempt, and the guide notes stop too.
+  useEffect(
+    () => () => {
+      live.current = null
+      guides.current.forEach((v) => v.stop())
+    },
+    [],
+  )
+
   useFrame(playing, () => {
     const l = live.current
     const cv = canvas.current
@@ -49,8 +59,7 @@ export function PitchLane() {
       end: t0 + i * (dur + 0.2) + dur,
     }))
     // A quick preview of the first note helps you start in the right place.
-    playTone(c, notes[0].midi, c.currentTime + 0.4, 1)
-    if (guide) notes.forEach((n) => playTone(c, n.midi, n.start, n.end - n.start, 0.12))
+    guides.current = [playTone(c, notes[0].midi, c.currentTime + 0.4, 1), ...(guide ? notes.map((n) => playTone(c, n.midi, n.start, n.end - n.start, 0.12)) : [])]
     live.current = { notes, tracker, c, vis: visibility(level, mode) }
     setPlaying(true)
     const end = notes[notes.length - 1].end

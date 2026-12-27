@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addPattern, audioOf, mapAudio, newProject, newTrack, readProject, removeTrack, upgrade, type Project, type Region } from './project'
-import { addRecording, anchor, clearSpace, lineAt, moveRegion, pickTake, points, removeTake, segments, setPoint, songSlots, splitRegion, startOf, trimEnd, trimStart, unplaced } from './regions'
+import { freezeKey } from './engine'
+import { addRecording, anchor, clearSpace, hasLine, lineAt, moveRegion, pickTake, points, removeTake, segments, setPoint, songSlots, splitRegion, startOf, trimEnd, trimStart, unplaced } from './regions'
 
 /** 120 BPM, so a 16th is 0.125 s and a bar is 2 s. Blocks: X = 2 bars, Y = 2 bars. */
 function song(): Project {
@@ -17,6 +18,20 @@ const heard = (p: Project) =>
       return s === null ? [] : segments(r).map((g) => [g.take.audioId, s + g.from, s + g.to, g.take.offset + g.from].map((n) => Math.round(n * 1000) / 1000))
     })
     .sort((a, b) => a[1] - b[1])
+
+describe('frozen tracks and lines know where things really are', () => {
+  it('swapping two blocks that look the same makes a frozen vocal out of date', () => {
+    const p = rec(song(), 5, 2, 7).project
+    expect(freezeKey({ ...p, song: [p.song[1], p.song[0]] }, 'v')).not.toBe(freezeKey(p, 'v'))
+    expect(freezeKey({ ...p, volume: 0.1 }, 'v')).toBe(freezeKey(p, 'v'))
+  })
+  it('a line whose block is gone no longer controls anything', () => {
+    const p: Project = { ...song(), auto: [{ id: 'l', track: 'v', param: 'filter', points: [{ block: 'Y', at: 0, v: 0.5 }] }] }
+    expect(hasLine(p, 'v', 'filter')).toBe(true)
+    expect(hasLine(p, 'v', 'volume')).toBe(false)
+    expect(hasLine({ ...p, song: [p.song[0]] }, 'v', 'filter')).toBe(false)
+  })
+})
 
 describe('regions follow the song', () => {
   it('belongs to the block it starts in, and moves with it', () => {

@@ -248,6 +248,9 @@ export async function getBlob(id: number): Promise<Blob | undefined> {
   return (await db.blobs.get(id))?.blob
 }
 
+/** True when saving failed because the computer has no room left. */
+export const isFull = (e: unknown): boolean => /quota/i.test(e instanceof Error ? `${e.name} ${e.message}` : String(e))
+
 /** Ask Chrome to keep MusicPal's data even when disk space runs low. */
 export async function requestPersistentStorage(): Promise<boolean> {
   if (!navigator.storage?.persist) return false

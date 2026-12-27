@@ -27,6 +27,10 @@ export function useRecorder() {
   const timer = useRef<number>(0)
   const streamRef = useRef<MediaStream | null>(null)
 
+  /** Goes up when a recording starts or the page closes, so a slow start can tell it is out of date. */
+  const turn = useRef(0)
+  const starting = useRef(false)
+
   const cleanup = useCallback(() => {
     window.clearInterval(timer.current)
     stopStream(streamRef.current)
@@ -35,16 +39,22 @@ export function useRecorder() {
   }, [])
 
   useEffect(() => () => {
+    turn.current++
+    starting.current = false
     if (rec.current?.state === 'recording') rec.current.stop()
     cleanup()
   }, [cleanup])
 
   const start = useCallback(async () => {
+    if (starting.current || rec.current?.state === 'recording') return
+    starting.current = true
+    const mine = ++turn.current
     setError(null)
     setRecording(null)
     try {
       await resumeAudio()
       const s = await openMic()
+      if (mine !== turn.current) return stopStream(s)
       streamRef.current = s
       setStream(s)
       const mimeType = pickMime()
@@ -66,9 +76,11 @@ export function useRecorder() {
         if (el >= MAX_MS && mr.state === 'recording') mr.stop()
       }, 200)
     } catch (e) {
+      if (mine !== turn.current) return
       setError(String(e))
       cleanup()
     }
+    starting.current = false
   }, [cleanup])
 
   const stop = useCallback(() => {

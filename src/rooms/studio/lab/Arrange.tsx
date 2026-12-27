@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
-import { db } from '../../../db/db'
+import { db, isFull } from '../../../db/db'
 import { Term } from '../../../shell/lessons/Term'
 import { formatBytes } from '../../../shell/recorder/takes'
 import type { LabPlayer, PlayOptions } from './engine'
@@ -15,6 +15,7 @@ import { unusedAudio, type Commit, type Edit } from './store'
 import { LINE_NAMES, Timeline, type Selected } from './Timeline'
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+const reason = (e: unknown) => (isFull(e) ? 'This Chromebook is out of space, so free some up first' : `Something went wrong: ${e instanceof Error ? e.message : String(e)}`)
 /** The check before recording is asked once per sitting. */
 const READY = 'musicpal.readyToRecord'
 const ZOOMS = [1, 1.6, 2.6, 4.2, 7, 12]
@@ -45,6 +46,7 @@ export function Arrange({ project, edit, commit, player, playing, onPlay, onStop
   const [saving, setSaving] = useState(false)
   const [looping, setLooping] = useState(false)
   const [bad, setBad] = useState('')
+  const [rescuing, setRescuing] = useState(false)
   const vocals = project.tracks.filter((t) => t.kind === 'vocal')
   const target = vocals.find((t) => t.id === voice) ?? vocals[0]
   const px = ZOOMS[zoom]
@@ -64,21 +66,31 @@ export function Arrange({ project, edit, commit, player, playing, onPlay, onStop
       if (id) select({ kind: 'region', id })
       else setBad('Nothing was recorded. The recording starts after the count-in.')
     } catch (e) {
-      const why = e instanceof Error ? e.message : String(e)
-      setBad(`Recording stopped. ${/quota/i.test(why) ? 'This Chromebook is out of space, so free some up first' : `Something went wrong: ${why}`}. What was saved before that is safe, and you can bring it back below.`)
+      setBad(`Recording stopped. ${reason(e)}. What was saved before that is safe, and you can bring it back below.`)
     }
     setRecorder(null)
     setSaving(false)
   }
+  const starting = useRef(false)
   async function record(loop: boolean) {
+    if (recorder) return
     setBad('')
     if (!checked) return setWants(loop ? 'loop' : 'once')
+    // A second click while the first is still getting ready.
+    if (starting.current) return
     onStop()
     let track = target?.id
     if (!track) {
       const t = newTrack('vocal', 'Vocals')
       track = t.id
-      await commit((p) => ({ ...p, tracks: [...p.tracks, t] }))
+      starting.current = true
+      try {
+        await commit((p) => ({ ...p, tracks: [...p.tracks, t] }))
+      } catch (e) {
+        return setBad(`Recording couldn't start: ${e instanceof Error ? e.message : String(e)}`)
+      } finally {
+        starting.current = false
+      }
     }
     const r = new VocalRecorder(player)
     r.onDone = () => stopRef.current?.()
@@ -88,6 +100,8 @@ export function Arrange({ project, edit, commit, player, playing, onPlay, onStop
     try {
       await r.start(plan)
     } catch (e) {
+      // Already stopped by hand, so there is nothing left to say.
+      if (stopping.current === r) return
       await r.stop().catch(() => {})
       if (r.id) await discardRecording(r.id)
       setRecorder(null)
@@ -185,15 +199,23 @@ export function Arrange({ project, edit, commit, player, playing, onPlay, onStop
               <button
                 type="button"
                 className="primary"
+                disabled={rescuing}
                 onClick={async () => {
-                  const id = await finishRecording(r.id!, commit)
-                  if (id) select({ kind: 'region', id })
-                  else setBad('There was nothing in that recording after the count-in.')
+                  setBad('')
+                  setRescuing(true)
+                  try {
+                    const id = await finishRecording(r.id!, commit)
+                    if (id) select({ kind: 'region', id })
+                    else setBad('There was nothing in that recording after the count-in.')
+                  } catch (e) {
+                    setBad(`It couldn't be added. ${reason(e)}. It is still saved, so you can try again.`)
+                  }
+                  setRescuing(false)
                 }}
               >
-                Put it in the song
+                {rescuing ? 'Adding…' : 'Put it in the song'}
               </button>
-              <button type="button" className="danger" onClick={() => confirm('Delete this recording? This cannot be undone.') && discardRecording(r.id!)}>
+              <button type="button" className="danger" disabled={rescuing} onClick={() => confirm('Delete this recording? This cannot be undone.') && discardRecording(r.id!)}>
                 Delete it
               </button>
             </div>

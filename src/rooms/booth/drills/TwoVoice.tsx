@@ -14,7 +14,7 @@ function stats(r: SessionResult) {
 }
 
 export function TwoVoice() {
-  const [setup, setSetup] = useSetup()
+  const [setup, setSetup] = useSetup([1, 2, 4])
   const s = useSession()
   const [names, setNames] = useState(['Voice A', 'Voice B'])
   const [takes, setTakes] = useState<(SessionResult | null)[]>([null, null])

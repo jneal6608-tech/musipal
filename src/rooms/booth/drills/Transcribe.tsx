@@ -12,7 +12,7 @@ import { FlowGrid } from '../../../shell/vault/FlowGrid'
 import { addVaultItem } from '../../../shell/vault/vault'
 import { DrillPage } from '../../../ui/DrillPage'
 import { BeatLight, BeatPicker, CalGate, FlowMap, SessionActions, useSetup, type Setup } from '../parts'
-import { makeBar, matchPattern, repeatBars, type PatternMatch } from '../rhythm'
+import { makeBar, matchPattern, tolerance, type PatternMatch } from '../rhythm'
 import { useSession, type SessionResult } from '../session'
 
 const emptyBars = (n: number) => Array.from({ length: n }, () => Array<boolean>(16).fill(false))
@@ -24,22 +24,33 @@ function useTapLoop() {
   const ref = useRef<{ c: AudioContext; t0: number; spb: number; stop: () => void } | null>(null)
   const getBeat = () => (ref.current ? (ref.current.c.currentTime - ref.current.t0) / ref.current.spb : null)
   function stop() {
+    turn.current++
     ref.current?.stop()
     ref.current = null
     setPlaying(false)
   }
-  useEffect(() => () => ref.current?.stop(), [])
+  const turn = useRef(0)
+  useEffect(
+    () => () => {
+      turn.current++
+      ref.current?.stop()
+    },
+    [],
+  )
   return {
     playing,
     getBeat,
     stop,
-    async play(o: { kind: BeatKind; bpm: number; section?: { fromBar: number; bars: number }; cues?: number[]; bars?: number }) {
+    async play(o: { kind: BeatKind; bpm: number; section?: { fromBar: number; bars: number }; cues?: number[]; cueBars?: number }) {
       stop()
+      const mine = turn.current
       const c = await resumeAudio()
       const user = await loadUserBeat(o.kind)
+      // Stopped, left the page or pressed again while the song was loading.
+      if (mine !== turn.current) return
       const spb = 60 / o.bpm
       const t0 = c.currentTime + 0.2 + 4 * spb
-      const b = startBeat(c, { kind: o.kind, bpm: o.bpm, t0, bars: o.bars ?? Infinity, user, section: o.section, cues: o.cues })
+      const b = startBeat(c, { kind: o.kind, bpm: o.bpm, t0, bars: Infinity, user, section: o.section, cues: o.cues, cueBars: o.cueBars })
       ref.current = { c, t0, spb, stop: b.stop }
       setPlaying(true)
     },
@@ -125,11 +136,13 @@ function EarPractice() {
   const [result, setResult] = useState<{ right: number; wrong: number; missed: number } | null>(null)
   const bpm = Math.min(90, setup.bpm)
 
-  function start(a = makeBar('syncopated', 3 + level)) {
+  const hear = (a: number[]) => void loop.play({ kind: 'click', bpm, cues: a, cueBars: 1 })
+  function start() {
+    const a = makeBar('syncopated', 3 + level)
     setAnswer(a)
     setFlow({ bpm, bars: emptyBars(1) })
     setResult(null)
-    loop.play({ kind: 'click', bpm, bars: 16, cues: repeatBars(a, 16) })
+    hear(a)
   }
   async function check() {
     loop.stop()
@@ -150,7 +163,7 @@ function EarPractice() {
           {answer ? 'New rhythm' : 'Play a rhythm'}
         </button>
         {answer && !result && (
-          <button type="button" onClick={() => (loop.playing ? loop.stop() : start(answer))}>
+          <button type="button" onClick={() => (loop.playing ? loop.stop() : hear(answer))}>
             {loop.playing ? 'Stop' : 'Hear it again'}
           </button>
         )}
@@ -258,7 +271,7 @@ function VerseTranscriber() {
               if (s) change({ ...flow, bars: flow.bars.map((b, i) => (i === s.bar ? b.map((v, j) => v || j === s.slot) : b)) })
             }}
           />
-          <FlowGrid flow={flow} onChange={change} />
+          <FlowGrid flow={flow} onChange={change} locked={loop.playing} />
           <div className="row" style={{ marginTop: '0.75rem' }}>
             <button type="button" className="small" onClick={() => change({ ...flow, bars: emptyBars(flow.bars.length) })}>
               Clear
@@ -312,7 +325,7 @@ function OwnWords({ flow }: { flow: FlowPattern }) {
             disabled={busy}
             onClick={async () => {
               const r = await s.run({ bpm: flow.bpm, bars: n * 2, beat: 'simple', cues: targets })
-              if (r) setRes({ r, m: matchPattern(r.onsets, targets.map((t) => t + n * 4), r.bpm, 75) })
+              if (r) setRes({ r, m: matchPattern(r.onsets, targets.map((t) => t + n * 4), r.bpm, tolerance(r.bpm)) })
             }}
           >
             Perform it
@@ -336,7 +349,7 @@ function OwnWords({ flow }: { flow: FlowPattern }) {
               {res.m.hit} of {targets.length} slots hit.
             </p>
             <FlowMap bars={n} targets={targets} layers={[{ onsets: res.r.onsets.filter((o) => o >= n * 4 - 0.4).map((o) => o - n * 4), color: 'var(--accent-2)', label: 'your syllables' }]} />
-            <SessionActions r={res.r} drill="flow transcription" />
+            <SessionActions r={res.r} drill="flow transcription" from={n} />
           </>
         )}
       </div>

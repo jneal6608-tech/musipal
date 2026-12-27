@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { countHere, countIn, describe, lastBackup, makeBackup, markBackedUp, openBackup, restoreBackup, type Backup } from '../../files/backup'
 import { Term } from '../lessons/Term'
 import { downloadBlob, formatBytes } from '../recorder/takes'
 
+const RESTORED = 'musicpal.restored'
 const day = (t: number) => new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
 
 /** Everything on this device in one file, and back again. */
@@ -11,7 +12,8 @@ export function BackupCard() {
   const last = useLiveQuery(lastBackup, [])
   const here = useLiveQuery(countHere, [])
   const [busy, setBusy] = useState<{ what: string; share: number } | null>(null)
-  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null)
+  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(() => (sessionStorage.getItem(RESTORED) ? { text: 'Restored. Everything from the backup is here.' } : null))
+  useEffect(() => sessionStorage.removeItem(RESTORED), [])
   const [found, setFound] = useState<Backup | null>(null)
 
   async function run(what: string, job: (progress: (share: number) => void) => Promise<{ text: string; bad?: boolean } | null>) {
@@ -95,8 +97,10 @@ export function BackupCard() {
                 if (!confirm('Replace everything in MusicPal on this computer with this backup? This cannot be undone.')) return
                 void run('Restoring', async (p) => {
                   await restoreBackup(found, p)
-                  setFound(null)
-                  return { text: 'Restored. Everything from the backup is here.' }
+                  // Start fresh, so nothing on screen still remembers what was here before.
+                  sessionStorage.setItem(RESTORED, '1')
+                  location.reload()
+                  return null
                 })
               }}
             >

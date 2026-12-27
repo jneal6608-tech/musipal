@@ -49,6 +49,6 @@ What the user can do is in `docs/STUDIO_PLAN.md`. How it's built, all in `src/ro
 - **`engine.ts`**: live playback and `renderProject()` share the same code for notes, vocals, ducks and lines. Exports line notes up 2 seconds ahead, because Chrome slows down badly with a whole song waiting.
 - **`mixer.ts`**: effects, then duck, EQ, pan, volume, group, master, limiter. Each group has its own reverb so separate files add up to the full song.
 - **`fx.ts`** and **`public/worklets/dynamics-processor.js`**: every effect starts neutral (it changes nothing) and adds no delay. No look-ahead and no oversampling, because both would shift the track.
-- **`bounce.ts`**: freezing and the zip of separate files. A frozen track remembers everything its sound depends on (`freezeKey`). If any of that changes, it plays live again.
+- **`bounce.ts`**: freezing and the zip of separate files. Frozen audio is 32-bit float, because before the volume slider a track can be louder than a normal WAV holds. A frozen track remembers everything its sound depends on (`freezeKey`). If any of that changes, it plays live again.
 - **`demos.tsx`**: before-and-after lesson sounds, made from single repeated notes. Never the user's project.
 - Places that refer to sounds must be listed in `audioOf` and `mapAudio` (`project.ts`), or project files will leave them out.

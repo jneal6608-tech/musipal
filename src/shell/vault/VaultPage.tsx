@@ -5,11 +5,12 @@ import { db, getBlob, type FlowPattern, type VaultItem, type VaultKind } from '.
 import { Term } from '../lessons/Term'
 import { BlobAudio, StoredAudio } from '../recorder/BlobAudio'
 import { RecordControl } from '../recorder/RecordControl'
-import { downloadBlob } from '../recorder/takes'
+import { downloadBlob, extFor } from '../recorder/takes'
 import { useSettings } from '../settings/settings'
 import { FeelingTags } from './FeelingTags'
 import { FlowGrid } from './FlowGrid'
 import { addVaultItem, deleteVaultItem, emptyFlow, KIND_INFO, matchesSearch, setFeelings } from './vault'
+import { useSave } from '../../ui/useSave'
 import './vault.css'
 
 const KINDS: VaultKind[] = ['line', 'melody', 'flow', 'loop']
@@ -120,7 +121,8 @@ function AddForm({ suggestions }: { suggestions: string[] }) {
     (kind === 'loop' && !!audio) ||
     (kind === 'flow' && (hasFlowNotes || !!audio))
 
-  async function save() {
+  const { save: attempt, saving, problem } = useSave()
+  const save = () => attempt(async () => {
     await addVaultItem({
       kind,
       title: title || defaultTitle(kind),
@@ -134,7 +136,7 @@ function AddForm({ suggestions }: { suggestions: string[] }) {
     reset()
     setSaved(true)
     setTimeout(() => setSaved(false), 2500)
-  }
+  })
 
   return (
     <div className="card">
@@ -201,11 +203,12 @@ function AddForm({ suggestions }: { suggestions: string[] }) {
         </div>
 
         <div className="row">
-          <button type="button" className="primary" disabled={!canSave} onClick={save}>
+          <button type="button" className="primary" disabled={!canSave || saving} onClick={save}>
             Save to vault
           </button>
           {saved && <span className="good">✓ Kept</span>}
         </div>
+        {problem}
       </div>
     </div>
   )
@@ -220,8 +223,7 @@ function VaultCard({ item, suggestions }: { item: VaultItem; suggestions: string
     if (!item.audioId) return
     const b = await getBlob(item.audioId)
     if (!b) return
-    const ext = item.fileName?.split('.').pop() ?? (b.type.includes('webm') ? 'webm' : b.type.includes('mp4') ? 'm4a' : 'audio')
-    downloadBlob(b, item.fileName ?? `${item.title.replace(/[^a-z0-9]+/gi, '-')}.${ext}`)
+    downloadBlob(b, item.fileName ?? `${item.title.replace(/[^a-z0-9]+/gi, '-')}.${extFor(b.type)}`)
   }
 
   return (

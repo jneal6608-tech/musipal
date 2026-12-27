@@ -1,14 +1,17 @@
-import { interleave, toInt24, wav24 } from '../../../audio/wav'
+import { interleave, toInt24, wav24, wavFloat } from '../../../audio/wav'
 import { db } from '../../../db/db'
 import { safeName } from '../../../files/pack'
 import { zip } from '../../../files/zip'
 import { freezeKey, renderProject } from './engine'
 import { audible, clipOf, type Project, type Track } from './project'
 
-/** Turn a track into finished audio, so the Chromebook doesn't have to work it out live. */
+/**
+ * Turn a track into finished audio, so the Chromebook doesn't have to work it out live.
+ * It is taken before the volume slider, where it can be louder than a normal WAV can hold.
+ */
 export async function freezeTrack(p: Project, id: string): Promise<{ audioId: number; key: string }> {
   const buf = await renderProject(p, 'song', { freeze: id })
-  const audioId = (await db.blobs.add({ blob: wav24([toInt24(interleave(buf))], buf.numberOfChannels, buf.sampleRate) })) as number
+  const audioId = (await db.blobs.add({ blob: wavFloat(interleave(buf), buf.numberOfChannels, buf.sampleRate) })) as number
   return { audioId, key: freezeKey(p, id) }
 }
 
@@ -23,7 +26,7 @@ export const stemTracks = (p: Project): Track[] => p.tracks.filter((t) => audibl
 export async function exportStems(p: Project, onProgress?: (share: number) => void): Promise<{ zip: Blob; turnedDown: number; names: string[] }> {
   const tracks = stemTracks(p)
   const parts = new Map<string, AudioBuffer>()
-  const names = new Map<string, number>()
+  const names = new Set<string>()
   const done: { name: string; data: Blob; rate: number }[] = []
   let peak = 0
   for (const [i, t] of tracks.entries()) {
@@ -32,10 +35,11 @@ export async function exportStems(p: Project, onProgress?: (share: number) => vo
     const all = interleave(buf)
     for (const v of all) peak = Math.max(peak, Math.abs(v))
     const plain = safeName(t.name, 'Track')
-    const n = (names.get(plain.toLowerCase()) ?? 0) + 1
-    names.set(plain.toLowerCase(), n)
+    let name = plain
+    for (let n = 2; names.has(name.toLowerCase()); n++) name = `${plain} ${n}`
+    names.add(name.toLowerCase())
     // Kept as a blob so Chrome can move it out of memory while the others are made.
-    done.push({ name: `${safeName(p.name, 'Beat')} - ${plain}${n > 1 ? ` ${n}` : ''} - ${p.bpm} BPM.wav`, data: new Blob([all]), rate: buf.sampleRate })
+    done.push({ name: `${safeName(p.name, 'Beat')} - ${name} - ${p.bpm} BPM.wav`, data: new Blob([all]), rate: buf.sampleRate })
   }
   const gain = peak > 1 ? 0.99 / peak : 1
   const files = []

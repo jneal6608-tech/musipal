@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { startCapture } from '../../audio/capture'
 import { loadCaptureWorklet, openMic, resumeAudio, scheduleClick, sleep, stopStream } from '../../audio/engine'
 import { Lesson } from '../lessons/Lesson'
@@ -203,6 +203,9 @@ function Runner({ method }: { method: Method }) {
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const running = useRef(false)
+  const clicks = useRef<GainNode | null>(null)
+  // Leaving part-way through silences the clicks still to come.
+  useEffect(() => () => clicks.current?.disconnect(), [])
 
   async function run() {
     if (running.current) return
@@ -224,7 +227,9 @@ function Runner({ method }: { method: Method }) {
       const first = c.currentTime + 0.6
       const total = plan.countIn + plan.measured
       const times = Array.from({ length: total }, (_, i) => first + i * interval)
-      times.forEach((t, i) => scheduleClick(c, t, { accent: i % 4 === 0 }))
+      const out = (clicks.current = c.createGain())
+      out.connect(c.destination)
+      times.forEach((t, i) => scheduleClick(c, t, { accent: i % 4 === 0, out }))
 
       // Show which click we're on (helps when clapping).
       const timer = setInterval(() => {

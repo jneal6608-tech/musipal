@@ -1,10 +1,12 @@
 import { db, requestPersistentStorage } from '../../../db/db'
 import { pack, safeName, unpack, type Progress } from '../../../files/pack'
 import { downloadBlob } from '../../../shell/recorder/takes'
-import { audioOf, mapAudio, readProject, type Project } from './project'
+import { audioOf, mapAudio, readProject, upgrade, type Project } from './project'
 
 /** One project and every sound it uses, as a single file. */
-export async function projectToFile(p: Project, onProgress?: Progress): Promise<{ file: Blob; lost: number }> {
+export async function projectToFile(saved: Project, onProgress?: Progress): Promise<{ file: Blob; lost: number }> {
+  // Straight from the list, an older project doesn't have the newer fields yet.
+  const p = upgrade(saved)
   const ids = audioOf(p)
   const rows = (await db.blobs.bulkGet(ids)).filter((r) => r !== undefined)
   const { id: _here, ...data } = p

@@ -48,6 +48,8 @@ export function wav24(data: BlobPart[], channels: number, rate: number): Blob {
   const size = new Blob(data).size
   return new Blob([wavHeader(size, channels, rate, 24), ...data], { type: 'audio/wav' })
 }
+/** A WAV that also keeps sound louder than full volume, for audio that is turned down later. */
+export const wavFloat = (samples: Float32Array<ArrayBuffer>, channels: number, rate: number): Blob => new Blob([wavHeader(samples.byteLength, channels, rate, 32), samples], { type: 'audio/wav' })
 /** Left and right samples side by side, the way a WAV stores them. */
 export function interleave(buf: AudioBuffer): Float32Array<ArrayBuffer> {
   const n = buf.numberOfChannels
@@ -64,7 +66,7 @@ function wavHeader(dataBytes: number, channels: number, rate: number, bits = 16)
   v.setUint32(4, 36 + dataBytes, true)
   str(8, 'WAVEfmt ')
   v.setUint32(16, 16, true)
-  v.setUint16(20, 1, true)
+  v.setUint16(20, bits === 32 ? 3 : 1, true)
   v.setUint16(22, channels, true)
   v.setUint32(24, rate, true)
   v.setUint32(28, (rate * channels * bits) / 8, true)

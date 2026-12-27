@@ -56,28 +56,36 @@ export function useSession() {
     let dead = false
     let stream: MediaStream | null = null
     let beat: { stop: () => void } | null = null
+    let cap: Awaited<ReturnType<typeof startCapture>> | null = null
     const end = () => {
       dead = true
       beat?.stop()
       stopStream(stream)
+      // Otherwise it goes on storing silence until the app is reloaded.
+      void cap?.stop()
+      cap = null
       clock.current = null
     }
     cancel.current = end
     try {
       const c = await resumeAudio()
+      if (dead) return null
       const [user, offset] = await Promise.all([loadUserBeat(o.beat), getLatencyOffsetMs()])
       // Loading this restarts Chrome's sound output the first time, so it comes before the mic opens.
       await loadCaptureWorklet(c)
+      if (dead) return null
       stream = await openMic()
-      const cap = await startCapture(c, stream)
+      if (!dead) cap = await startCapture(c, stream)
       if (dead) {
-        stopStream(stream)
+        end()
         return null
       }
+      // A loaded beat that has been removed since: keep time with drums instead of silence.
+      const kind: BeatKind = o.beat.startsWith('user:') && !user ? 'boombap' : o.beat
       const spb = 60 / o.bpm
       const countInBeats = o.countInBeats ?? 4
       const t0 = c.currentTime + 0.3 + countInBeats * spb
-      beat = startBeat(c, { ...o, kind: o.beat, t0, user, countInBeats })
+      beat = startBeat(c, { ...o, kind, t0, user, countInBeats })
       clock.current = { c, t0, spb }
       setPhase('countin')
       while (!dead && c.currentTime < t0) await sleep(30)
@@ -89,7 +97,9 @@ export function useSession() {
       const endAt = Math.min(stopAt, c.currentTime)
       if (finish.current) beat.stop()
       await sleep(250 + Math.max(0, offset))
+      if (dead || !cap) return null
       const rec = await cap.stop()
+      cap = null
       if (dead) return null
       end()
       cancel.current = null
@@ -103,7 +113,7 @@ export function useSession() {
         .map((t) => (correctTime(rec.startTime + lead / rec.sampleRate + t, offset) - t0) / spb)
         .filter((b) => b > -0.4)
       const bars = Math.max(1, Math.ceil((endAt - t0) / (4 * spb) - 0.05))
-      return { voice, sampleRate: rec.sampleRate, onsets, bpm: o.bpm, bars: Math.min(bars, o.bars), beat: o.beat }
+      return { voice, sampleRate: rec.sampleRate, onsets, bpm: o.bpm, bars: Math.min(bars, o.bars), beat: kind }
     } catch (e) {
       end()
       setPhase('idle')
@@ -120,9 +130,10 @@ export function useSession() {
 /** Hear a result again, with or without its beat. */
 export async function playBack(r: SessionResult, withBeat: boolean): Promise<() => void> {
   const c = await resumeAudio()
+  const user = withBeat ? await loadUserBeat(r.beat) : null
   const t0 = c.currentTime + 0.15
   const v = playSamples(c, r.voice, r.sampleRate, t0, 1.3)
-  const b = withBeat ? startBeat(c, { kind: r.beat, bpm: r.bpm, t0, bars: r.bars, countInBeats: 0, user: await loadUserBeat(r.beat), volume: 0.5 }) : null
+  const b = withBeat ? startBeat(c, { kind: r.beat, bpm: r.bpm, t0, bars: r.bars, countInBeats: 0, user, volume: 0.5 }) : null
   return () => {
     try {
       v.stop()

@@ -59,18 +59,35 @@ export async function restoreBackup(b: Backup, onProgress?: Progress): Promise<v
   requestPersistentStorage().catch(() => {})
 }
 
-export type Counts = Record<'projects' | 'takes' | 'vault' | 'drafts' | 'beats' | 'progress', number>
+export type Counts = Record<'projects' | 'takes' | 'vault' | 'drafts' | 'beats' | 'progress' | 'notebook' | 'wordplay' | 'sounds' | 'rangeTests' | 'recordings', number> & { other: number }
 const COUNTED: { [K in keyof Counts]: [one: string, many: string] } = {
   projects: ['lab project', 'lab projects'],
   takes: ['take', 'takes'],
   vault: ['vault item', 'vault items'],
   drafts: ['draft', 'drafts'],
+  notebook: ['notebook entry', 'notebook entries'],
+  wordplay: ['wordplay entry', 'wordplay entries'],
   beats: ['Booth beat', 'Booth beats'],
+  sounds: ['synth sound', 'synth sounds'],
   progress: ['practice result', 'practice results'],
+  rangeTests: ['range test', 'range tests'],
+  recordings: ['cut-off recording', 'cut-off recordings'],
+  other: ['other saved item', 'other saved items'],
 }
 const keys = Object.keys(COUNTED) as (keyof Counts)[]
-export const countHere = async (): Promise<Counts> => Object.fromEntries(await Promise.all(keys.map(async (k) => [k, await db[k].count()]))) as Counts
-export const countIn = (b: Backup): Counts => Object.fromEntries(keys.map((k) => [k, b.data.tables[k]?.length ?? 0])) as Counts
+/** Everything else counts too, so "nothing saved yet" is only said when it's true. Raw audio and settings of this computer don't. */
+const named = (table: string): keyof Counts | null => (table === 'blobs' || table === 'pieces' ? null : table !== 'other' && table in COUNTED ? (table as keyof Counts) : 'other')
+function add(sizes: [table: string, size: number][]): Counts {
+  const out = Object.fromEntries(keys.map((k) => [k, 0])) as Counts
+  for (const [table, size] of sizes) {
+    const k = named(table)
+    if (k) out[k] += size
+  }
+  return out
+}
+export const countHere = async (): Promise<Counts> =>
+  add(await Promise.all(db.tables.map(async (t): Promise<[string, number]> => [t.name, t.name === 'kv' ? await t.where('key').noneOf(DEVICE).count() : await t.count()])))
+export const countIn = (b: Backup): Counts => add(Object.entries(b.data.tables).map(([t, rows]) => [t, rows.length]))
 export const describe = (c: Counts): string =>
   keys
     .filter((k) => c[k])

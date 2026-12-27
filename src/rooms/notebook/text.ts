@@ -26,7 +26,8 @@ export function stem(w: string): string {
   return w
 }
 /** burn/burne or hope/hop style leftovers: compare without a final e. */
-const key = (w: string) => stem(w).replace(/e$/, '')
+/** Words with the same key count as the same word: "hope" and "hoping". */
+export const key = (w: string): string => stem(w).replace(/e$/, '')
 
 export interface Crutch {
   /** The form used most often, for display. */

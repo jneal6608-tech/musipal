@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useSave } from '../../ui/useSave'
 import { LevelMeter } from '../mic/LevelMeter'
 import { MicGate } from '../mic/MicGate'
 import { BlobAudio } from './BlobAudio'
@@ -28,6 +29,7 @@ export function RecordControl({
 
 function Inner({ onKeep, keepLabel, extra }: { onKeep: (r: Recording) => Promise<void> | void; keepLabel: string; extra?: ReactNode }) {
   const r = useRecorder()
+  const { save, saving, problem } = useSave()
 
   if (r.recording) {
     return (
@@ -40,10 +42,13 @@ function Inner({ onKeep, keepLabel, extra }: { onKeep: (r: Recording) => Promise
           <button
             type="button"
             className="primary"
-            onClick={async () => {
-              await onKeep(r.recording!)
-              r.discard()
-            }}
+            disabled={saving}
+            onClick={() =>
+              save(async () => {
+                await onKeep(r.recording!)
+                r.discard()
+              })
+            }
           >
             {keepLabel}
           </button>
@@ -51,6 +56,7 @@ function Inner({ onKeep, keepLabel, extra }: { onKeep: (r: Recording) => Promise
             Discard
           </button>
         </div>
+        {problem}
       </div>
     )
   }

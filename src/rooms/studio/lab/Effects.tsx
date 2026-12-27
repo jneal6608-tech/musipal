@@ -5,6 +5,7 @@ import { FX, neutral, val } from './fx'
 import { Knob } from './Knob'
 import { Learn } from './Learn'
 import { editTrack, FX_TYPES, uid, type Fx, type FxType, type Project, type Track } from './project'
+import { hasLine } from './regions'
 import type { Edit } from './store'
 
 const LESSONS: Record<FxType, ReactNode> = {
@@ -20,7 +21,9 @@ const LESSONS: Record<FxType, ReactNode> = {
 export function EffectsPanel({ project, track: t, edit }: { project: Project; track: Track; edit: Edit }) {
   const chain = t.fx ?? []
   const set = (f: (x: Fx[]) => Fx[], tag?: string) => edit((p) => editTrack(p, t.id, { fx: f(p.tracks.find((x) => x.id === t.id)?.fx ?? []) }), tag)
-  const lined = (x: FxType, key: string) => project.auto.some((a) => a.track === t.id && a.points.length > 0 && a.param === x && key === (x === 'filter' ? 'freq' : 'mix'))
+  // A line moves the first switched-on filter or delay. Any others keep their own sliders.
+  const lined = (f: Fx, key: string) =>
+    (f.type === 'filter' ? key === 'freq' : f.type === 'delay' && key === 'mix') && chain.find((x) => x.type === f.type && x.on)?.id === f.id && hasLine(project, t.id, f.type as 'filter' | 'delay')
   const swap = (i: number, by: number) =>
     set((x) => {
       const y = [...x]
@@ -65,7 +68,7 @@ export function EffectsPanel({ project, track: t, edit }: { project: Project; tr
           <div className="mixer fx-knobs">
             {FX[f.type].sliders.map((s) => {
               const v = val(f, s.key)
-              const line = lined(f.type, s.key)
+              const line = lined(f, s.key)
               return (
                 <Knob
                   key={s.key}

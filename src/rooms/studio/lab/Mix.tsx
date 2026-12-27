@@ -8,6 +8,7 @@ import { isFrozen, type LabPlayer } from './engine'
 import { db, Knob, pct } from './Knob'
 import { Learn } from './Learn'
 import { DRUMS, editTrack, LANE, type AutoParam, type Lane, type Project, type Track } from './project'
+import { hasLine } from './regions'
 import type { Commit, Edit } from './store'
 
 export function MuteSolo({ t, edit }: { t: Track; edit: Edit }) {
@@ -61,7 +62,7 @@ export function MixPanel({ project, edit, commit, player, playing }: { project: 
   const [busy, setBusy] = useState('')
   const [bad, setBad] = useState('')
   const chosen = project.tracks.find((t) => t.id === open)
-  const lined = (t: Track, x: AutoParam) => project.auto.some((a) => a.track === t.id && a.param === x && a.points.length > 0)
+  const lined = (t: Track, x: AutoParam) => hasLine(project, t.id, x)
   async function freeze(t: Track) {
     setBusy(t.id)
     setBad('')

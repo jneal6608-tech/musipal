@@ -85,8 +85,9 @@ export function playSynth(c: BaseAudioContext, s: Synth, midi: number, t: number
     n.stop(end)
   }
   return {
-    stop: (at) => {
-      g.cancelScheduledValues(at)
+    stop: (when) => {
+      const at = Math.max(when, t)
+      g.cancelAndHoldAtTime(at)
       g.setTargetAtTime(0, at, Math.max(0.01, s.release / 3))
       for (const n of made) n.stop(at + s.release * 2 + 0.1)
     },

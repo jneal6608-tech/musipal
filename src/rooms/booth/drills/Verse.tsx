@@ -14,7 +14,7 @@ const PURPLE = 'var(--accent)'
 
 /** Record over a beat, see the flow map, and compare with an earlier take (a "ghost"). */
 function VerseRecorder({ ghostFirst }: { ghostFirst: boolean }) {
-  const [setup, setSetup] = useSetup()
+  const [setup, setSetup] = useSetup([2, 4, 8, 12, 16])
   const s = useSession()
   const [r, setR] = useState<SessionResult | null>(null)
   const [ghostId, setGhostId] = useState<number | 'auto' | 'none'>(ghostFirst ? 'auto' : 'none')

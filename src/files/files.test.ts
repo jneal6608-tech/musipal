@@ -4,7 +4,7 @@ import { db } from '../db/db'
 import { deleteProject } from '../rooms/studio/lab/store'
 import { openProjectFile, projectToFile } from '../rooms/studio/lab/file'
 import { audioOf, newProject, newTrack, readProject, upgrade, type Project } from '../rooms/studio/lab/project'
-import { countHere, makeBackup, markBackedUp, openBackup, restoreBackup } from './backup'
+import { countHere, countIn, describe as inWords, makeBackup, markBackedUp, openBackup, restoreBackup } from './backup'
 import { safeName } from './pack'
 import { crc32, unzip, zip } from './zip'
 
@@ -50,6 +50,22 @@ describe('zip', () => {
 })
 
 describe('project files', () => {
+  it('saves a project from before vocals existed, straight from the list', async () => {
+    const { regions: _r, auto: _a, temp: _t, ...old } = newProject('Old beat')
+    const saved = await addProject(old as Project)
+    const id = await openProjectFile((await projectToFile(saved)).file)
+    expect((await db.projects.get(id))!.name).toBe('Old beat')
+  })
+  it('a project with a lost sound can be saved and opened again and again', async () => {
+    let p = await addProject({ ...newProject('Holes'), tracks: [sampleTrack(999)], audio: [999] })
+    for (let i = 0; i < 2; i++) {
+      const { file, lost } = await projectToFile(p)
+      expect(lost).toBe(1)
+      const id = await openProjectFile(file)
+      p = { ...(await db.projects.get(id))!, id }
+      expect(p.tracks[0].sample!.audioId).toBe(-1)
+    }
+  })
   it('delete a project, open its file, and get the same project with the same sounds', async () => {
     const audioId = (await db.blobs.add({ blob: sound(1, 2, 3, 4) })) as number
     const unused = (await db.blobs.add({ blob: sound(9) })) as number
@@ -148,6 +164,16 @@ describe('backup', () => {
     expect((await db.drafts.toArray()).map((d) => d.title)).toEqual(['Café'])
     expect((await db.kv.get('latency'))!.value).toEqual({ offsetMs: 77 })
     expect((await db.kv.get('lastBackup'))!.value).toBe(123)
+  })
+  it('never says nothing is saved when something is', async () => {
+    expect(inWords(await countHere())).toBe('nothing saved yet')
+    await db.kv.put({ key: 'latency', value: { offsetMs: 1 } })
+    expect(inWords(await countHere())).toBe('nothing saved yet')
+    await db.notebook.add({ at: 1, kind: 'zoom', texts: ['a'] })
+    expect(inWords(await countHere())).toBe('1 notebook entry')
+    await db.kv.put({ key: 'writing.zoom', value: {} })
+    expect(inWords(await countHere())).toBe('1 notebook entry, 1 other saved item')
+    expect(inWords(countIn(await openBackup((await makeBackup()).file)))).toBe('1 notebook entry, 1 other saved item')
   })
   it('a damaged backup leaves everything as it was', async () => {
     await fill()

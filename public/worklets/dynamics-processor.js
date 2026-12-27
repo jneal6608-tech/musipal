@@ -14,8 +14,11 @@ class DynamicsProcessor extends AudioWorkletProcessor {
     this.gr = 0
     this.gain = 1
     this.hold = 0
+    this.closed = false
+    this.port.onmessage = () => (this.closed = true)
   }
   process(inputs, outputs, p) {
+    if (this.closed) return false
     const input = inputs[0]
     const out = outputs[0]
     if (!input.length) return true

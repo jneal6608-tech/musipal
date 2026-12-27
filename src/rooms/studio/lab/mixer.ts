@@ -1,7 +1,7 @@
 import { roomSound } from '../../../audio/instruments'
 import { buildFx, type FxNode } from './fx'
 import { audible, type AutoParam, type Project, type Track } from './project'
-import { blockStarts, lineAt, points } from './regions'
+import { blockStarts, hasLine, lineAt, points } from './regions'
 
 export const loudness = (v: number) => v ** 2 * 1.2
 const wetness = (v: number) => v ** 2 * 1.5
@@ -192,7 +192,7 @@ export class Mixer {
       const fresh = !s
       if (!s) this.strips.set(t.id, (s = this.make(t)))
       const strip = s
-      const has = (x: AutoParam) => this.lines && p.auto.some((a) => a.track === t.id && a.param === x && a.points.length > 0)
+      const has = (x: AutoParam) => this.lines && hasLine(p, t.id, x)
       // A line that was just removed: let go of the control before the slider takes over.
       for (const x of Object.keys(MAPS) as AutoParam[]) {
         const key = `${t.id}/${x}`
@@ -252,7 +252,10 @@ export class Mixer {
     return this.strips.get(id)
   }
   close(): void {
-    for (const s of this.strips.values()) s.chain.forEach((n) => n.close())
+    for (const s of this.strips.values()) {
+      s.first.disconnect()
+      s.chain.forEach((n) => n.close())
+    }
     this.master.disconnect()
     this.trim.disconnect()
     this.meter?.disconnect()

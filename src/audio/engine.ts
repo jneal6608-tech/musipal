@@ -23,11 +23,13 @@ export interface ClickOptions {
   gain?: number
   /** Softer, lower tick (e.g. for a background metronome). */
   soft?: boolean
+  /** Where it plays. Cutting this off silences clicks that are still to come. */
+  out?: AudioNode
 }
 
 /** Schedule a short click at an exact AudioContext time (seconds). */
 export function scheduleClick(c: AudioContext, when: number, opts: ClickOptions = {}): void {
-  const { accent = false, gain = 0.8, soft = false } = opts
+  const { accent = false, gain = 0.8, soft = false, out = c.destination } = opts
   const osc = c.createOscillator()
   const env = c.createGain()
   osc.type = soft ? 'sine' : 'square'
@@ -35,7 +37,7 @@ export function scheduleClick(c: AudioContext, when: number, opts: ClickOptions 
   const peak = soft ? gain * 0.35 : gain
   env.gain.setValueAtTime(peak, when)
   env.gain.exponentialRampToValueAtTime(0.001, when + (soft ? 0.05 : 0.03))
-  osc.connect(env).connect(c.destination)
+  osc.connect(env).connect(out)
   osc.start(when)
   osc.stop(when + 0.06)
 }
@@ -62,6 +64,8 @@ export function stopStream(stream: MediaStream | null | undefined): void {
 export function loadCaptureWorklet(c: AudioContext): Promise<void> {
   if (!workletLoaded) {
     workletLoaded = c.audioWorklet.addModule(`${import.meta.env.BASE_URL}worklets/capture-processor.js`)
+    // If it couldn't be fetched, the next try starts over.
+    workletLoaded.catch(() => (workletLoaded = null))
   }
   return workletLoaded
 }

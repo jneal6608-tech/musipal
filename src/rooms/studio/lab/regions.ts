@@ -1,4 +1,4 @@
-import { timeline, totalSlots, uid, type Auto, type Pick, type Project, type Region, type Take } from './project'
+import { timeline, totalSlots, uid, type Auto, type Pick, type Project, type Region, type Take, type AutoParam } from './project'
 
 /**
  * Where recordings sit in the song, and how they are cut and joined. Nothing in here
@@ -197,6 +197,8 @@ export function points(p: Project, a: Auto, starts = blockStarts(p)): { slot: nu
     })
     .sort((x, y) => x.slot - y.slot)
 }
+/** True when a drawn line really moves this control. Points whose block was removed don't count. */
+export const hasLine = (p: Project, track: string, param: AutoParam): boolean => p.auto.some((a) => a.track === track && a.param === param && points(p, a).length > 0)
 /** Height of the line at one moment. Flat before the first point and after the last. */
 export function lineAt(pts: { slot: number; v: number }[], slot: number): number | null {
   if (!pts.length) return null

@@ -12,6 +12,7 @@ import { useCalibration } from '../../shell/latency/latencyStore'
 import { Term } from '../../shell/lessons/Term'
 import { useSettings } from '../../shell/settings/settings'
 import { NumberField } from '../../ui/NumberField'
+import { useSave } from '../../ui/useSave'
 import { useFrame } from '../voice/parts'
 import { playBack, saveSession, type SessionResult } from './session'
 import type { Take } from '../../db/db'
@@ -39,12 +40,16 @@ export interface Setup {
   bars: number
 }
 
-/** The beat, tempo and length you last used, shared by all Booth drills. */
-export function useSetup(): [Setup, (p: Partial<Setup>) => void] {
+/**
+ * The beat, tempo and length you last used, shared by all Booth drills.
+ * A drill that only offers some lengths passes them, and gets the nearest one.
+ */
+export function useSetup(lengths?: number[]): [Setup, (p: Partial<Setup>) => void] {
   const bpm = useSettings().defaultBpm
   const saved = useLiveQuery(async () => (await db.kv.get('boothSetup'))?.value as Partial<Setup> | undefined, [])
   const s: Setup = { beat: 'boombap', bpm, bars: 4, ...saved }
-  return [s, (p) => void db.kv.put({ key: 'boothSetup', value: { ...s, ...p } })]
+  const bars = lengths ? lengths.reduce((a, b) => (Math.abs(b - s.bars) < Math.abs(a - s.bars) ? b : a)) : s.bars
+  return [{ ...s, bars }, (p) => void db.kv.put({ key: 'boothSetup', value: { ...s, ...p } })]
 }
 
 export function BeatPicker({ setup, onChange, bars, disabled }: { setup: Setup; onChange: (p: Partial<Setup>) => void; bars?: number[]; disabled?: boolean }) {
@@ -122,6 +127,9 @@ export function BeatPicker({ setup, onChange, bars, disabled }: { setup: Setup; 
             const b = beats.find((x) => `user:${x.id}` === setup.beat)
             if (!b || !confirm(`Remove "${b.name}" from the Booth? Your original file isn't touched.`)) return
             onChange({ beat: 'boombap' })
+            // This picker may have its own setup, so the shared one has to let go of the beat too.
+            const shared = (await db.kv.get('boothSetup'))?.value as Partial<Setup> | undefined
+            if (shared?.beat === setup.beat) await db.kv.put({ key: 'boothSetup', value: { ...shared, beat: 'boombap' } })
             await db.blobs.delete(b.audioId)
             await db.beats.delete(b.id!)
           }}
@@ -372,10 +380,26 @@ export function FlowMap({
 export function SessionActions({ r, drill, results, spread, from = 0, focus: showFocus = true }: { r: SessionResult; drill: string; results?: Take['results']; spread?: number; from?: number; focus?: boolean }) {
   const stop = useRef<(() => void) | null>(null)
   const [savedFor, setSavedFor] = useState<SessionResult | null>(null)
-  useEffect(() => () => stop.current?.(), [])
-  const play = async (beat: boolean) => {
+  const { save, saving, problem } = useSave()
+  const turn = useRef(0)
+  const halt = () => {
+    turn.current++
     stop.current?.()
-    stop.current = await playBack(r, beat)
+    stop.current = null
+  }
+  useEffect(
+    () => () => {
+      turn.current++
+      stop.current?.()
+    },
+    [],
+  )
+  const play = async (beat: boolean) => {
+    halt()
+    const mine = turn.current
+    const end = await playBack(r, beat)
+    if (mine === turn.current) stop.current = end
+    else end()
   }
   const focus = useMemo(
     // `from` skips bars that were only for listening, so bar numbers match what's on screen.
@@ -391,7 +415,7 @@ export function SessionActions({ r, drill, results, spread, from = 0, focus: sho
       <button type="button" onClick={() => play(false)}>
         ▶ Voice only
       </button>
-      <button type="button" onClick={() => stop.current?.()}>
+      <button type="button" onClick={halt}>
         ■
       </button>
       {savedFor === r ? (
@@ -399,15 +423,19 @@ export function SessionActions({ r, drill, results, spread, from = 0, focus: sho
       ) : (
         <button
           type="button"
-          onClick={async () => {
-            await saveSession(r, drill, results, 'booth', spread)
-            setSavedFor(r)
-          }}
+          disabled={saving}
+          onClick={() =>
+            save(async () => {
+              await saveSession(r, drill, results, 'booth', spread)
+              setSavedFor(r)
+            })
+          }
         >
           Save take
         </button>
       )}
     </div>
+    {problem}
     <FocusPoint f={focus} />
     </>
   )
