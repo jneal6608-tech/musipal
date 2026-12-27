@@ -109,6 +109,7 @@ export class Mixer {
       const b = c.createBiquadFilter()
       b.type = type
       b.frequency.value = f
+      b.gain.automationRate = 'k-rate'
       if (type === 'peaking') b.Q.value = 0.8
       return b
     }
@@ -243,7 +244,7 @@ export class Mixer {
       const s = t.duck && t.duck.amount > 0 && t.id !== this.opts.tap ? this.strips.get(t.id) : null
       if (!s || !t.duck) continue
       s.duck.gain.setTargetAtTime(10 ** (-t.duck.amount / 20), at, 0.004)
-      s.duck.gain.setTargetAtTime(1, at + 0.03, t.duck.release / 3)
+      s.duck.gain.setTargetAtTime(1, at + 0.03, t.duck.release / 3000)
     }
   }
 

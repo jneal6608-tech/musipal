@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadUserBeat, startBeat, type BeatKind, type BeatOptions } from '../../audio/beat'
 import { startCapture } from '../../audio/capture'
-import { openMic, resumeAudio, sleep, stopStream } from '../../audio/engine'
+import { loadCaptureWorklet, openMic, resumeAudio, sleep, stopStream } from '../../audio/engine'
 import { playSamples } from '../../audio/synth'
 import { encodeWav } from '../../audio/wav'
 import type { RoomTag } from '../../app/rooms'
@@ -66,6 +66,8 @@ export function useSession() {
     try {
       const c = await resumeAudio()
       const [user, offset] = await Promise.all([loadUserBeat(o.beat), getLatencyOffsetMs()])
+      // Loading this restarts Chrome's sound output the first time, so it comes before the mic opens.
+      await loadCaptureWorklet(c)
       stream = await openMic()
       const cap = await startCapture(c, stream)
       if (dead) {

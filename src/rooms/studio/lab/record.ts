@@ -1,5 +1,5 @@
 import { startCapture } from '../../../audio/capture'
-import { openMic, resumeAudio, sleep, stopStream } from '../../../audio/engine'
+import { loadCaptureWorklet, openMic, resumeAudio, sleep, stopStream } from '../../../audio/engine'
 import { toInt24, wav24 } from '../../../audio/wav'
 import { db, requestPersistentStorage, type Recording } from '../../../db/db'
 import { correctTime } from '../../../shell/latency/analysis'
@@ -97,8 +97,10 @@ export class VocalRecorder {
 
   async start(plan: RecordPlan): Promise<void> {
     const { project: p, from, to, loop } = plan
-    this.stream = await openMic()
     const c = await resumeAudio()
+    // Loading this restarts Chrome's sound output the first time, so it comes before the mic opens.
+    await loadCaptureWorklet(c)
+    this.stream = await openMic()
     this.rate = c.sampleRate
     this.delay = (await getLatencyOffsetMs()) / 1000 + (p.limiter ? LOOKAHEAD : 0)
     const row: Recording = { project: p.id!, track: plan.track, at: Date.now(), rate: this.rate, started: 0, delay: this.delay, from, slots: to === null ? null : to - from, bpm: p.bpm, passes: [] }
@@ -160,6 +162,8 @@ export class VocalRecorder {
     this.held = 0
     const data = toInt24(all).buffer
     this.writes = this.writes.then(() => db.pieces.add({ rec: this.id, data }))
+    // Out of space, most likely. Stop now, while what was saved so far is still safe.
+    this.writes.catch(() => this.onDone?.())
   }
 
   /** Stop the mic and make sure everything is on disk. Safe to call twice. */

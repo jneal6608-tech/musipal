@@ -106,10 +106,11 @@ Build in order. Each milestone should leave the app usable. Check items off as t
 - [x] Back up and restore everything, with the date of the last backup
 - [x] Older projects open without changes
 ### Later milestones
-- [ ] 2. Vocal tracks
-- [ ] 3. Takes
-- [ ] 4. Effects
-- [ ] 5. Separate exports
-- [ ] 6. Changes over time
-- [ ] 7. Synth
-- [ ] 8. Chop
+- [x] 2. Vocal tracks: a timeline, full-quality recording lined up with the beat, saved every 2 seconds, recovery after a crash
+- [ ] Clap test on the Chromebook: record claps on the beat and check they line up (only tested with a simulated mic so far)
+- [x] 3. Takes: loop record, best-of, punch in, double
+- [x] 4. Effects: gate, compressor, saturation, filter, chorus, delay, kick duck, Beat and Vocals sliders, meters, freeze
+- [x] 5. Separate exports: full song, instrumental, vocals only, every track in one zip
+- [x] 6. Changes over time: lines for volume, pan, filter, reverb and delay
+- [x] 7. Synth
+- [x] 8. Chop: pads, across the keys, backwards, repeat a part

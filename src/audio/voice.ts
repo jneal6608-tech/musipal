@@ -9,7 +9,8 @@ export function playSynth(c: BaseAudioContext, s: Synth, midi: number, t: number
   const g = amp.gain
   const peak = vel * 0.3
   const off = t + dur
-  const end = off + s.release * 5 + 0.05
+  // By now the note is over 60 dB down, so nobody hears it stop.
+  const end = off + s.release * 2.4 + 0.05
   g.setValueAtTime(0, t)
   g.linearRampToValueAtTime(peak, t + s.attack)
   g.setTargetAtTime(peak * s.sustain, t + s.attack, Math.max(0.005, s.decay / 3))
@@ -23,6 +24,8 @@ export function playSynth(c: BaseAudioContext, s: Synth, midi: number, t: number
 
   const lp = c.createBiquadFilter()
   lp.type = 'lowpass'
+  // Moving in 3 ms steps sounds the same as moving on every sample, and is much less work.
+  for (const x of [lp.frequency, lp.detune, lp.Q]) x.automationRate = 'k-rate'
   const top = c.sampleRate / 2
   const open = s.cutoff >= 20000 ? top : s.cutoff
   lp.frequency.setValueAtTime(Math.min(top, open * 2 ** s.sweep), t)
@@ -59,6 +62,7 @@ export function playSynth(c: BaseAudioContext, s: Synth, midi: number, t: number
     const l = c.createGain()
     const ratio = 2 ** (o.tune / 12)
     n.type = o.wave
+    n.frequency.automationRate = n.detune.automationRate = 'k-rate'
     n.detune.value = o.fine
     n.frequency.setValueAtTime((from ?? f) * ratio, t)
     if (from !== null && s.glide > 0) n.frequency.exponentialRampToValueAtTime(f * ratio, t + s.glide)

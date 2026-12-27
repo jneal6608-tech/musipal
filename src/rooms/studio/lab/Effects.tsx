@@ -91,7 +91,7 @@ export function EffectsPanel({ project, track: t, edit }: { project: Project; tr
               )
             })}
           </div>
-          <Learn title={`What a ${FX[f.type].name.toLowerCase()} does`}>
+          <Learn title={`What ${f.type === 'drive' ? '' : 'a '}${FX[f.type].name.toLowerCase()} does`}>
             <p>{LESSONS[f.type]}</p>
             <BeforeAfter type={f.type} />
           </Learn>

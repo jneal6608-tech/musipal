@@ -91,6 +91,12 @@ describe('takes', () => {
     expect(ids(pickTake(x, id(2), 6, 0))).toEqual([[3, 0, 6]])
     expect(ids(pickTake(x, id(0), 5, 99)).at(-1)).toEqual([1, 5, 6])
   })
+  it('a last round that was cut short is kept, but not chosen', () => {
+    const pass = (audioId: number, dur: number) => ({ audioId, offset: 0.5, dur })
+    const { project } = addRecording(song(), 'v', 0, 2, [pass(1, 3), pass(2, 3), pass(3, 1.2)])!
+    expect(ids(project.regions[0])).toEqual([[2, 0, 2]])
+    expect(project.regions[0].takes).toHaveLength(3)
+  })
   it('removing a take leaves no gap, and the last one stays', () => {
     let x = r()
     x = pickTake(x, x.takes[0].id, 1, 2)

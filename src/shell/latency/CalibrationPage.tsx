@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { startCapture } from '../../audio/capture'
-import { openMic, resumeAudio, scheduleClick, sleep, stopStream } from '../../audio/engine'
+import { loadCaptureWorklet, openMic, resumeAudio, scheduleClick, sleep, stopStream } from '../../audio/engine'
 import { Lesson } from '../lessons/Lesson'
 import { Term } from '../lessons/Term'
 import { Why } from '../lessons/Why'
@@ -214,6 +214,8 @@ function Runner({ method }: { method: Method }) {
     let stream: MediaStream | null = null
     try {
       const c = await resumeAudio()
+      // Loading this restarts Chrome's sound output the first time, which would shift the measurement.
+      await loadCaptureWorklet(c)
       stream = await openMic()
       const cap = await startCapture(c, stream)
       await sleep(400) // let the mic settle and measure background noise

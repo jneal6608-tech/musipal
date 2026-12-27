@@ -169,17 +169,20 @@ export function addRecording(p: Project, track: string, from: number, length: nu
     const s = startOf(p, r, starts)
     return r.track === track && !r.mute && s !== null && from >= s - 0.02 && from < s + r.length - 0.02
   })
+  // The newest take plays, unless it was cut short and there's a complete one before it.
+  const whole = passes.findLastIndex((x) => x.dur - x.offset >= length - 0.1)
+  const best = whole < 0 ? passes.length - 1 : whole
   const audio = [...p.audio, ...passes.map((x) => x.audioId)]
   if (under) {
     const rel = Math.max(0, from - startOf(p, under, starts)!)
     const takes = passes.map((x, i): Take => ({ id: uid(), audioId: x.audioId, name: `Take ${under.takes.length + i + 1}`, offset: x.offset - rel, dur: x.dur }))
     const grown = { ...under, takes: [...under.takes, ...takes], length: Math.max(under.length, rel + length) }
-    const q = editRegion({ ...p, audio }, under.id, () => pickTake(grown, takes[takes.length - 1].id, rel, rel + length))
+    const q = editRegion({ ...p, audio }, under.id, () => pickTake(grown, takes[best].id, rel, rel + length))
     return { project: clearSpace(q, track, from, from + length, under.id), region: under.id }
   }
   const at = anchor(p, from / stepOf(p))
   const takes = passes.map((x, i): Take => ({ id: uid(), name: `Take ${i + 1}`, ...x }))
-  const r: Region = { id: uid(), track, block: at?.block ?? null, at: at?.at ?? 0, length, takes, picks: [{ from: 0, take: takes[takes.length - 1].id }], gain: 1, fadeIn: 0, fadeOut: 0, mute: false }
+  const r: Region = { id: uid(), track, block: at?.block ?? null, at: at?.at ?? 0, length, takes, picks: [{ from: 0, take: takes[best].id }], gain: 1, fadeIn: 0, fadeOut: 0, mute: false }
   const room = clearSpace(p, track, from, from + length, r.id)
   return { project: { ...room, audio, regions: [...room.regions, r] }, region: r.id }
 }

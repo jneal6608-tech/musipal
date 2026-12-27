@@ -504,29 +504,40 @@ export async function renderProject(p: Project, what: What, o: RenderOptions = {
   const mix = new Mixer(c, c.destination, { only, tap: o.freeze, limiter: limited })
   mix.lines = song
   mix.sync(p, true)
-  for (const sec of t) {
-    for (let s = 0; s < sec.slots; s++) duckSlot(mix, p, sec, s, LEAD + (sec.from + s) * step)
-    for (const tr of wanted) {
-      const ch = mix.channel(tr.id)
-      if (!ch || !heard(tr, sec.muted)) continue
-      if (reusable(tr)) {
-        const part = parts.get(`${sec.pattern.id}/${tr.id}`)
-        if (!part) continue
-        const src = c.createBufferSource()
-        src.buffer = part
-        src.connect(ch.input)
-        src.start(LEAD + sec.from * step)
-      } else for (let s = 0; s < sec.slots; s++) playClip(c, ch, p, tr, clipOf(sec.pattern, tr.id), s, LEAD + (sec.from + s) * step, buffers)
+  if (song) for (const x of longSounds(p, false)) if (wanted.some((w) => w.id === x.track)) playLong(c, mix, x, LEAD, 0, buffers)
+  const schedule = (from: number, to: number) => {
+    for (let s = from; s < to; s++) {
+      const at = LEAD + s * step
+      if (song) mix.draw(p, s, at, step)
+      const sec = t.find((x) => s >= x.from && s < x.from + x.slots)
+      if (!sec) continue
+      const local = s - sec.from
+      duckSlot(mix, p, sec, local, at)
+      for (const tr of wanted) {
+        const ch = mix.channel(tr.id)
+        if (!ch || !heard(tr, sec.muted)) continue
+        if (!reusable(tr)) playClip(c, ch, p, tr, clipOf(sec.pattern, tr.id), local, at, buffers)
+        else if (local === 0) {
+          const part = parts.get(`${sec.pattern.id}/${tr.id}`)
+          if (!part) continue
+          const src = c.createBufferSource()
+          src.buffer = part
+          src.connect(ch.input)
+          src.start(at)
+        }
+      }
     }
   }
-  if (song) {
-    for (let s = 0; s < songSlots(p); s++) mix.draw(p, s, LEAD + s * step, step)
-    for (const x of longSounds(p, false)) if (wanted.some((w) => w.id === x.track)) playLong(c, mix, x, LEAD, 0, buffers)
-  }
-  for (let q = 1; q < 6; q++) {
-    const at = (secs * q) / 6
-    if (at > 1) void c.suspend(at).then(() => (onProgress?.(0.4 + q * 0.1), c.resume()))
-  }
+  // Line notes up a couple of seconds ahead. With a whole song waiting at once, Chrome slows to a crawl.
+  const total = song ? songSlots(p) : totalSlots(t)
+  const ahead = Math.ceil(2 / step)
+  schedule(0, Math.min(ahead, total))
+  for (let s = ahead; s < total; s += ahead)
+    void c.suspend(LEAD + s * step - 0.1).then(() => {
+      schedule(s, Math.min(s + ahead, total))
+      onProgress?.(0.4 + (0.6 * s) / total)
+      return c.resume()
+    })
   const full = await c.startRendering()
   const n = Math.round((secs + (loop ? 0 : tail)) * RATE)
   const out = new AudioBuffer({ length: n, numberOfChannels: channels, sampleRate: RATE })

@@ -15,6 +15,8 @@ import { unusedAudio, type Commit, type Edit } from './store'
 import { LINE_NAMES, Timeline, type Selected } from './Timeline'
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+/** The check before recording is asked once per sitting. */
+const READY = 'musicpal.readyToRecord'
 const ZOOMS = [1, 1.6, 2.6, 4.2, 7, 12]
 
 interface Props {
@@ -38,7 +40,7 @@ export function Arrange({ project, edit, commit, player, playing, onPlay, onStop
   const [range, setRange] = useState<[number, number] | null>(null)
   const [selected, select] = useState<Selected>(null)
   const [voice, setVoice] = useState('')
-  const [checked, setChecked] = useState(false)
+  const [checked, setChecked] = useState(() => sessionStorage.getItem(READY) !== null)
   const [wants, setWants] = useState<'once' | 'loop' | null>(null)
   const [saving, setSaving] = useState(false)
   const [looping, setLooping] = useState(false)
@@ -62,7 +64,8 @@ export function Arrange({ project, edit, commit, player, playing, onPlay, onStop
       if (id) select({ kind: 'region', id })
       else setBad('Nothing was recorded. The recording starts after the count-in.')
     } catch (e) {
-      setBad(`The recording couldn't be added: ${e instanceof Error ? e.message : String(e)}. What was recorded is safe, and you can bring it back below.`)
+      const why = e instanceof Error ? e.message : String(e)
+      setBad(`Recording stopped. ${/quota/i.test(why) ? 'This Chromebook is out of space, so free some up first' : `Something went wrong: ${why}`}. What was saved before that is safe, and you can bring it back below.`)
     }
     setRecorder(null)
     setSaving(false)
@@ -165,6 +168,7 @@ export function Arrange({ project, edit, commit, player, playing, onPlay, onStop
         {wants && !checked && (
           <ReadyCheck
             onReady={() => {
+              sessionStorage.setItem(READY, '1')
               setChecked(true)
               setWants(null)
             }}

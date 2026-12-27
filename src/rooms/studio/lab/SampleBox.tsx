@@ -236,7 +236,7 @@ export function SampleBox({ project, track, edit, player, ready }: { project: Pr
           </>
         )}
         <label>
-          Pitch <input type="range" min={-12} max={12} step={1} value={s.pitch} onChange={(e) => set({ pitch: Number(e.target.value) })} /> {s.pitch > 0 ? '+' : ''}
+          {mode === 'pads' ? 'Pitch of every pad' : 'Pitch'} <input type="range" min={-12} max={12} step={1} value={s.pitch} onChange={(e) => set({ pitch: Number(e.target.value) })} /> {s.pitch > 0 ? '+' : ''}
           {s.pitch}
         </label>
         {mode !== 'pads' && (

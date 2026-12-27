@@ -1,6 +1,6 @@
 # MusicPal: from beat maker to full music studio
 
-Plan for `jneal6608-tech/musipal`, written 24 December 2026 from the code on branch `claude/modest-thompson-ybm9qb` (the Production lab). Status: **approved 24 December 2026.** Progress is ticked off in `docs/ROADMAP.md`.
+Plan for `jneal6608-tech/musipal`, written 24 December 2026 from the code on branch `claude/modest-thompson-ybm9qb` (the Production lab). Status: **approved 24 December 2026.** On 26 December 2026 the user asked for milestones 2 to 8 to be built in one go, instead of stopping after each. Progress is ticked off in `docs/ROADMAP.md`.
 
 ## The goal
 

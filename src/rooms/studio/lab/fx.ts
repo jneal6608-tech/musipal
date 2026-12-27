@@ -161,6 +161,7 @@ export function buildFx(c: BaseAudioContext, type: FxType, wide: boolean): FxNod
   }
   if (type === 'filter') {
     const n = c.createBiquadFilter()
+    n.frequency.automationRate = n.Q.automationRate = 'k-rate'
     let shape = 0
     // At either end the filter opens completely, so "neutral" really is untouched.
     const map = (v: number) => (shape === 0 && v >= 1 ? c.sampleRate / 2 : shape === 1 && v <= 0 ? 0 : Math.min(c.sampleRate / 2, toHz(v)))

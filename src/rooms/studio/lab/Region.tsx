@@ -87,7 +87,7 @@ function TakeLane({ region: r, take: t, edit }: { region: Region; take: Take; ed
   const from = Math.max(0, -t.offset)
   const pct = (s: number) => `${(s / r.length) * 100}%`
   return (
-    <div className="take">
+    <div className="take-row">
       <span className="small-text take-name">
         {t.name}{' '}
         <button type="button" className="small ms" title="Use all of this take" aria-label={`Use all of ${t.name}`} onClick={() => edit((p) => setRegion(p, r.id, pickTake(r, t.id, 0, r.length)))}>

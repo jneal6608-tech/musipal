@@ -162,7 +162,7 @@ export interface Track {
   mute: boolean
   solo: boolean
   fx?: Fx[]
-  /** Dip this track each time the kick hits. */
+  /** Dip this track each time the kick hits: by this many dB, coming back over this many milliseconds. */
   duck?: { amount: number; release: number }
   /** The track as finished audio, to save power. Only used while `key` still matches the track. */
   frozen?: { audioId: number; key: string }
